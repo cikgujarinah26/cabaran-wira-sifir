@@ -1,0 +1,2926 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CABARAN WIRA SIFIR</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Fon Moden (Inter) & Fon Sijil Klasik (Playfair Display) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Playfair+Display:wght@700;800&display=swap" rel="stylesheet" />
+
+  <!-- Pengendali ralat awal untuk imej logo supaya sentiasa tersedia sebelum skrip utama dimuat -->
+  <script>
+    window.__pendingLogoErrors = [];
+    function handleTeacherImgError(imgEl) {
+      if (typeof window.__applyLogoFallback === 'function') {
+        window.__applyLogoFallback(imgEl);
+      } else if (imgEl) {
+        window.__pendingLogoErrors.push(imgEl);
+      }
+    }
+  </script>
+
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg-deep: #06091a;
+      --bg-mid: #160c32;
+      --card-bg: rgba(11, 18, 38, 0.8);
+      --card-border: rgba(148, 163, 184, 0.24);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background:
+        radial-gradient(circle at 82% 14%, rgba(124, 58, 237, 0.32), transparent 36%),
+        radial-gradient(circle at 18% 72%, rgba(20, 184, 166, 0.14), transparent 40%),
+        linear-gradient(165deg, #070a1b 0%, #140b2e 42%, #071429 100%);
+      color: #f8fafc;
+      overflow-x: hidden;
+    }
+
+    .font-cert-serif {
+      font-family: 'Playfair Display', Georgia, 'Times New Roman', serif;
+    }
+
+    /* Lapisan Bintang Animasi */
+    #starfield-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    /* Lapisan utama di atas kanvas bintang */
+    #app-shell {
+      position: relative;
+      z-index: 10;
+    }
+
+    /* Kad Kaca Neon (Glassmorphism) */
+    .glass-card {
+      background: linear-gradient(180deg, rgba(13, 21, 46, 0.86) 0%, rgba(8, 14, 30, 0.9) 100%);
+      border: 1px solid rgba(148, 163, 184, 0.24);
+      box-shadow:
+        0 18px 46px rgba(0, 0, 0, 0.45),
+        inset 0 1px 0 rgba(255, 255, 255, 0.08);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+    }
+
+    /* Gradien Tajuk Utama */
+    .title-gradient {
+      background: linear-gradient(90deg, #5eead4 0%, #7dd3fc 52%, #c4b5fd 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    /* Butang Navigasi Atas */
+    .nav-pill {
+      background: linear-gradient(180deg, rgba(25, 38, 72, 0.9) 0%, rgba(15, 24, 48, 0.94) 100%);
+      border: 1px solid rgba(148, 163, 184, 0.34);
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+      transition: transform 0.16s ease, border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+    }
+    .nav-pill:hover {
+      border-color: rgba(94, 234, 212, 0.65);
+      box-shadow: 0 8px 20px rgba(45, 212, 191, 0.2), inset 0 1px 0 rgba(255, 255, 255, 0.16);
+      transform: translateY(-1px);
+    }
+    .nav-pill:active {
+      transform: scale(0.97);
+    }
+    .nav-pill.active-nav {
+      background: linear-gradient(135deg, rgba(20, 184, 166, 0.28) 0%, rgba(99, 102, 241, 0.34) 100%);
+      border-color: rgba(94, 234, 212, 0.8);
+      color: #ccfbf1;
+      box-shadow: 0 0 18px rgba(45, 212, 191, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.18);
+    }
+
+    /* Bingkai Emas Berkilau untuk Logo */
+    .teacher-badge-ring {
+      background: conic-gradient(from 40deg, #facc15, #f59e0b, #fef08a, #38bdf8, #c084fc, #facc15);
+      box-shadow: 0 0 22px rgba(250, 204, 21, 0.35), 0 8px 22px rgba(0, 0, 0, 0.4);
+    }
+
+    /* Tema Warna Neon bagi 12 Kad Misi & 3 Gerbang */
+    .tone-teal {
+      --tile-border: #2dd4bf;
+      --tile-glow: rgba(45, 212, 191, 0.34);
+      --tile-bg-top: rgba(17, 74, 82, 0.72);
+      --tile-bg-bot: rgba(8, 22, 34, 0.92);
+    }
+    .tone-purple {
+      --tile-border: #a78bfa;
+      --tile-glow: rgba(167, 139, 250, 0.36);
+      --tile-bg-top: rgba(68, 42, 118, 0.72);
+      --tile-bg-bot: rgba(15, 16, 40, 0.92);
+    }
+    .tone-pink {
+      --tile-border: #f472b6;
+      --tile-glow: rgba(244, 114, 182, 0.34);
+      --tile-bg-top: rgba(98, 34, 78, 0.72);
+      --tile-bg-bot: rgba(20, 14, 34, 0.92);
+    }
+    .tone-amber {
+      --tile-border: #fbbf24;
+      --tile-glow: rgba(251, 191, 36, 0.32);
+      --tile-bg-top: rgba(102, 66, 22, 0.72);
+      --tile-bg-bot: rgba(20, 18, 30, 0.92);
+    }
+    .tone-emerald {
+      --tile-border: #34d399;
+      --tile-glow: rgba(52, 211, 153, 0.34);
+      --tile-bg-top: rgba(16, 82, 60, 0.72);
+      --tile-bg-bot: rgba(8, 24, 28, 0.92);
+    }
+    .tone-blue {
+      --tile-border: #60a5fa;
+      --tile-glow: rgba(96, 165, 250, 0.34);
+      --tile-bg-top: rgba(28, 60, 114, 0.74);
+      --tile-bg-bot: rgba(10, 18, 38, 0.92);
+    }
+
+    /* Kad Misi Sifir & Gerbang Jawapan */
+    .mission-tile,
+    .answer-gate {
+      position: relative;
+      border-radius: 26px 26px 20px 20px;
+      border: 2.5px solid var(--tile-border);
+      background: linear-gradient(180deg, var(--tile-bg-top) 0%, var(--tile-bg-bot) 100%);
+      box-shadow:
+        0 0 18px var(--tile-glow),
+        inset 0 0 14px var(--tile-glow),
+        inset 0 1px 0 rgba(255, 255, 255, 0.16);
+      transition: transform 0.18s ease, box-shadow 0.2s ease, filter 0.2s ease, border-color 0.2s ease;
+      cursor: pointer;
+    }
+
+    .mission-tile:hover,
+    .answer-gate:hover:not(:disabled) {
+      transform: translateY(-3px) scale(1.02);
+      box-shadow:
+        0 0 28px var(--tile-glow),
+        inset 0 0 18px var(--tile-glow),
+        0 10px 22px rgba(0, 0, 0, 0.38);
+    }
+
+    .mission-tile:active,
+    .answer-gate:active:not(:disabled) {
+      transform: scale(0.96);
+    }
+
+    .mission-tile.completed {
+      box-shadow:
+        0 0 16px rgba(52, 211, 153, 0.28),
+        inset 0 0 18px rgba(52, 211, 153, 0.16);
+    }
+
+    /* Gerbang jawapan betul / salah */
+    .answer-gate.gate-correct {
+      border-color: #34d399 !important;
+      background: linear-gradient(180deg, rgba(16, 128, 92, 0.92) 0%, rgba(6, 54, 42, 0.96) 100%) !important;
+      box-shadow: 0 0 34px rgba(52, 211, 153, 0.65), inset 0 0 22px rgba(110, 231, 183, 0.35) !important;
+      transform: scale(1.04);
+    }
+
+    .answer-gate.gate-wrong {
+      border-color: #fb7185 !important;
+      background: linear-gradient(180deg, rgba(120, 24, 46, 0.72) 0%, rgba(36, 12, 22, 0.88) 100%) !important;
+      box-shadow: 0 0 14px rgba(251, 113, 133, 0.32) !important;
+      opacity: 0.55;
+      cursor: not-allowed;
+      animation: gateShake 0.34s ease;
+    }
+
+    @keyframes gateShake {
+      0%, 100% { transform: translateX(0); }
+      22% { transform: translateX(-6px); }
+      44% { transform: translateX(6px); }
+      66% { transform: translateX(-4px); }
+      88% { transform: translateX(4px); }
+    }
+
+    /* Lantai Grid Neon Perspektif (Gelanggang Permainan) */
+    .cyber-floor-wrap {
+      position: relative;
+      height: 112px;
+      margin-top: -12px;
+      overflow: hidden;
+      border-radius: 0 0 24px 24px;
+    }
+    .cyber-floor-grid {
+      position: absolute;
+      left: 50%;
+      bottom: -24px;
+      width: 170%;
+      height: 190px;
+      transform: translateX(-50%) perspective(210px) rotateX(62deg);
+      transform-origin: center bottom;
+      background:
+        linear-gradient(to right, rgba(56, 189, 248, 0.32) 1.5px, transparent 1.5px),
+        linear-gradient(to bottom, rgba(56, 189, 248, 0.32) 1.5px, transparent 1.5px),
+        linear-gradient(180deg, rgba(14, 116, 144, 0.08) 0%, rgba(14, 116, 144, 0.28) 100%);
+      background-size: 46px 34px;
+      mask-image: linear-gradient(to bottom, transparent 0%, rgba(0, 0, 0, 0.85) 36%, black 100%);
+      -webkit-mask-image: linear-gradient(to bottom, transparent 0%, rgba(0, 0, 0, 0.85) 36%, black 100%);
+    }
+
+    /* Pergerakan & Animasi Robot Wira */
+    #robot-actor {
+      position: absolute;
+      bottom: 8px;
+      left: 50%;
+      transform: translateX(-50%);
+      transition: left 0.34s cubic-bezier(0.22, 1, 0.36, 1);
+      pointer-events: none;
+      z-index: 25;
+    }
+
+    .robot-bob {
+      animation: robotFloat 2.4s ease-in-out infinite;
+    }
+    @keyframes robotFloat {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-6px); }
+    }
+
+    .robot-celebrate {
+      animation: robotJump 0.55s ease-in-out infinite;
+    }
+    @keyframes robotJump {
+      0%, 100% { transform: translateY(0) scale(1); }
+      45% { transform: translateY(-16px) scale(1.06); }
+    }
+
+    .robot-oops {
+      animation: robotWobble 0.4s ease;
+    }
+    @keyframes robotWobble {
+      0%, 100% { transform: rotate(0deg); }
+      25% { transform: rotate(-10deg); }
+      75% { transform: rotate(10deg); }
+    }
+
+    /* Butang Jana Sijil Bercahaya (Apabila 12/12 selesai) */
+    .btn-cert-ready {
+      background: linear-gradient(135deg, #fde047 0%, #f59e0b 48%, #2dd4bf 100%);
+      color: #081121;
+      font-weight: 900;
+      box-shadow: 0 0 28px rgba(250, 204, 21, 0.45), 0 10px 24px rgba(0, 0, 0, 0.35);
+      border: 1px solid rgba(254, 249, 195, 0.9);
+      animation: certPulse 2.1s ease-in-out infinite;
+    }
+    .btn-cert-ready:hover {
+      filter: brightness(1.07);
+      transform: translateY(-2px);
+    }
+    @keyframes certPulse {
+      0%, 100% { box-shadow: 0 0 22px rgba(250, 204, 21, 0.42), 0 10px 22px rgba(0, 0, 0, 0.35); }
+      50% { box-shadow: 0 0 36px rgba(45, 212, 191, 0.62), 0 12px 26px rgba(0, 0, 0, 0.4); }
+    }
+
+    /* Peralihan Paparan */
+    .view-fade {
+      animation: fadeSlideIn 0.28s ease-out;
+    }
+    @keyframes fadeSlideIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Tambahan UX mesra & sistematik */
+    .recommended-tile {
+      box-shadow:
+        0 0 22px var(--tile-glow, rgba(45, 212, 191, 0.5)),
+        0 0 0 2px rgba(253, 224, 71, 0.7),
+        inset 0 0 18px var(--tile-glow, rgba(45, 212, 191, 0.25));
+    }
+
+    .next-badge-pulse {
+      animation: softBounce 1.8s ease-in-out infinite;
+    }
+    @keyframes softBounce {
+      0%, 100% { transform: translate(-50%, 0); }
+      50% { transform: translate(-50%, -3px); }
+    }
+
+    .filter-pill {
+      background: rgba(15, 23, 42, 0.75);
+      border: 1px solid rgba(148, 163, 184, 0.3);
+      color: #cbd5e1;
+      transition: all 0.2s ease;
+      cursor: pointer;
+    }
+    .filter-pill:hover {
+      border-color: rgba(45, 212, 191, 0.55);
+      color: #ffffff;
+    }
+    .filter-pill.active-filter {
+      background: linear-gradient(90deg, rgba(20, 184, 166, 0.3), rgba(99, 102, 241, 0.3));
+      border-color: #2dd4bf;
+      color: #a5f3fc;
+      box-shadow: 0 0 12px rgba(45, 212, 191, 0.22);
+    }
+
+    .q-dot {
+      height: 7px;
+      flex: 1;
+      border-radius: 9999px;
+      background: rgba(51, 65, 85, 0.8);
+      transition: all 0.25s ease;
+    }
+    .q-dot.is-current {
+      background: #f8fafc;
+      box-shadow: 0 0 8px rgba(255, 255, 255, 0.85);
+      transform: scaleY(1.3);
+    }
+    .q-dot.is-first {
+      background: #34d399;
+      box-shadow: 0 0 6px rgba(52, 211, 153, 0.6);
+    }
+    .q-dot.is-retry {
+      background: #38bdf8;
+    }
+
+    .student-chip {
+      background: rgba(15, 23, 42, 0.8);
+      border: 1px solid rgba(94, 234, 212, 0.34);
+      transition: all 0.2s ease;
+      cursor: pointer;
+    }
+    .student-chip:hover {
+      border-color: #2dd4bf;
+      background: rgba(20, 83, 98, 0.48);
+      transform: translateY(-1px);
+    }
+
+    .modal-card-anim {
+      animation: modalPop 0.22s ease-out;
+    }
+    @keyframes modalPop {
+      from { opacity: 0; transform: scale(0.95) translateY(8px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+
+    /* Gaya Kertas Sijil Pencapaian */
+    .certificate-paper {
+      background: linear-gradient(160deg, #fffdf7 0%, #fcf6e6 100%);
+      box-shadow: 0 22px 54px rgba(0, 0, 0, 0.55);
+      color: #0f213d;
+    }
+    .cert-outer-border {
+      border: 3px solid #c5a147;
+      border-radius: 10px;
+    }
+    .cert-inner-border {
+      border: 1.5px solid #d4b86a;
+      border-radius: 6px;
+      background:
+        radial-gradient(circle at top left, rgba(250, 204, 21, 0.08), transparent 40%),
+        radial-gradient(circle at bottom right, rgba(45, 212, 191, 0.06), transparent 40%);
+    }
+
+    /* Konfeti Keraian */
+    .confetti-piece {
+      position: fixed;
+      top: -14px;
+      width: 10px;
+      height: 14px;
+      border-radius: 3px;
+      pointer-events: none;
+      z-index: 130;
+      animation: confettiFall var(--fall-dur, 2.2s) cubic-bezier(0.2, 0.65, 0.4, 1) forwards;
+    }
+    @keyframes confettiFall {
+      0% { transform: translateY(0) rotate(0deg); opacity: 1; }
+      85% { opacity: 1; }
+      100% { transform: translateY(104vh) translateX(var(--drift-x, 40px)) rotate(700deg); opacity: 0; }
+    }
+
+    /* Gaya Notifikasi Toast */
+    .toast-item {
+      animation: toastSlide 0.25s ease-out;
+    }
+    @keyframes toastSlide {
+      from { opacity: 0; transform: translateY(-10px) scale(0.96); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    /* Kawalan Cetak / Simpan PDF khas untuk Sijil */
+    @page {
+      size: A4 portrait;
+      margin: 10mm;
+    }
+    @media print {
+      html, body {
+        background: #ffffff !important;
+        color: #000000 !important;
+      }
+      #starfield-canvas,
+      .no-print {
+        display: none !important;
+      }
+      #app-shell,
+      main {
+        max-width: none !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        min-height: auto !important;
+      }
+      #view-certificate {
+        display: block !important;
+      }
+      .certificate-paper {
+        box-shadow: none !important;
+        width: 100% !important;
+        max-width: 190mm !important;
+        margin: 0 auto !important;
+        padding: 6mm !important;
+        page-break-inside: avoid;
+      }
+      .teacher-badge-ring {
+        box-shadow: none !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Kanvas Bintang Galaksi (Responsif) -->
+  <canvas id="starfield-canvas" aria-hidden="true"></canvas>
+
+  <!-- Bekas Notifikasi Toast (Ganti alert) -->
+  <div id="toast-container" class="no-print fixed top-4 left-1/2 -translate-x-1/2 z-[140] w-[92%] max-w-md flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- Input Fail Tersembunyi (Pilihan muat naik logo terus ke pelayar) -->
+  <input id="teacher-photo-input" type="file" accept="image/*" class="hidden no-print" />
+
+  <!-- Modal Pengesahan Tersuai (Ganti confirm) -->
+  <div id="confirm-modal" class="no-print hidden fixed inset-0 z-[115] flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-sm">
+    <div class="glass-card modal-card-anim rounded-3xl p-6 w-full max-w-sm border border-slate-500/35 text-center">
+      <h3 id="confirm-title" class="text-xl font-black text-white mb-2">Sahkan Tindakan</h3>
+      <p id="confirm-message" class="text-sm text-slate-300 leading-relaxed mb-5"></p>
+      <div class="flex items-center justify-center gap-3">
+        <button id="confirm-cancel-btn" type="button" class="nav-pill px-5 py-2.5 rounded-2xl text-sm font-bold text-white min-h-[44px]">Batal</button>
+        <button id="confirm-ok-btn" type="button" class="px-5 py-2.5 rounded-2xl text-sm font-bold text-white bg-rose-600 hover:bg-rose-500 shadow-lg transition min-h-[44px]">Ya, Teruskan</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Panduan Permainan & Tetapan Logo -->
+  <div id="guide-modal" class="no-print hidden fixed inset-0 z-[105] flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-sm">
+    <div class="glass-card modal-card-anim rounded-3xl p-5 sm:p-6 w-full max-w-md border border-cyan-400/30 max-h-[88vh] overflow-y-auto">
+      <div class="flex items-center justify-between gap-3 mb-4">
+        <h3 class="text-xl font-black text-white flex items-center gap-2">
+          <span>📘</span> Panduan Permainan
+        </h3>
+        <button id="close-guide-btn" type="button" aria-label="Tutup panduan" class="w-9 h-9 rounded-xl bg-slate-800/80 border border-slate-600/60 text-slate-200 hover:text-white font-bold flex items-center justify-center transition">✕</button>
+      </div>
+
+      <ol class="space-y-3 text-sm text-slate-200 mb-5">
+        <li class="flex items-start gap-3 rounded-2xl bg-slate-900/70 border border-slate-700/60 p-3">
+          <span class="w-7 h-7 rounded-full bg-cyan-500/20 border border-cyan-400/50 text-cyan-300 font-black text-xs flex items-center justify-center flex-shrink-0">1</span>
+          <div>
+            <div class="font-extrabold text-white">Daftar Nama Peserta</div>
+            <p class="text-xs text-slate-300 mt-0.5 leading-relaxed">Masukkan nama penuh seperti yang ingin dicetak pada Sijil Pencapaian. Peserta terdahulu boleh dipilih terus melalui cip nama.</p>
+          </div>
+        </li>
+        <li class="flex items-start gap-3 rounded-2xl bg-slate-900/70 border border-slate-700/60 p-3">
+          <span class="w-7 h-7 rounded-full bg-purple-500/20 border border-purple-400/50 text-purple-300 font-black text-xs flex items-center justify-center flex-shrink-0">2</span>
+          <div>
+            <div class="font-extrabold text-white">Lengkapkan 12 Misi Sifir</div>
+            <p class="text-xs text-slate-300 mt-0.5 leading-relaxed">Jawab 12 soalan bagi setiap Sifir 1 hingga Sifir 12. Jawapan tepat pada cubaan pertama memberi <strong>1 Bintang (★)</strong>. Gunakan <strong>Rujukan Sifir</strong> atau butang <strong>Tip</strong> untuk bantuan strategi.</p>
+          </div>
+        </li>
+        <li class="flex items-start gap-3 rounded-2xl bg-slate-900/70 border border-slate-700/60 p-3">
+          <span class="w-7 h-7 rounded-full bg-amber-500/20 border border-amber-400/50 text-amber-300 font-black text-xs flex items-center justify-center flex-shrink-0">3</span>
+          <div>
+            <div class="font-extrabold text-white">Jana &amp; Simpan Sijil</div>
+            <p class="text-xs text-slate-300 mt-0.5 leading-relaxed">Apabila semua <strong>12 / 12 misi selesai</strong>, tekan <strong>Jana Sijil</strong> untuk memuat turun PNG, mencetak PDF, atau menyalin ringkasan pencapaian.</p>
+          </div>
+        </li>
+      </ol>
+
+      <div class="rounded-2xl bg-slate-900/70 border border-slate-700/60 p-3.5 mb-4">
+        <div class="text-xs font-extrabold text-cyan-300 uppercase tracking-wider mb-1.5">Pintasan Papan Kekunci</div>
+        <p class="text-xs text-slate-300 leading-relaxed">
+          Tekan <kbd class="px-1.5 py-0.5 rounded bg-slate-800 border border-slate-600 text-slate-100">1</kbd>, <kbd class="px-1.5 py-0.5 rounded bg-slate-800 border border-slate-600 text-slate-100">2</kbd>, <kbd class="px-1.5 py-0.5 rounded bg-slate-800 border border-slate-600 text-slate-100">3</kbd> untuk pilih gerbang · <kbd class="px-1.5 py-0.5 rounded bg-slate-800 border border-slate-600 text-slate-100">H</kbd> untuk Tip · <kbd class="px-1.5 py-0.5 rounded bg-slate-800 border border-slate-600 text-slate-100">Enter</kbd> untuk soalan seterusnya.
+        </p>
+      </div>
+
+      <div class="rounded-2xl bg-slate-900/70 border border-amber-400/30 p-3.5">
+        <div class="text-xs font-extrabold text-amber-200 uppercase tracking-wider mb-2">Tetapan Logo Program</div>
+        <p class="text-xs text-slate-300 mb-3">Logo lalai menggunakan <strong>LOGO.jpg</strong> dan disegerakkan terus ke Sijil Pencapaian serta muat turun PNG.</p>
+        <div class="flex flex-wrap gap-2">
+          <button id="guide-change-logo-btn" type="button" class="nav-pill px-4 py-2 rounded-xl text-xs font-bold text-white min-h-[40px]">Tukar Logo</button>
+          <button id="guide-reset-logo-btn" type="button" class="px-4 py-2 rounded-xl text-xs font-bold text-amber-200 bg-amber-950/50 border border-amber-400/40 hover:bg-amber-900/60 transition min-h-[40px]">Guna Logo Asal</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Rujukan Sifir 1 hingga 12 (Belajar Secara Sistematik) -->
+  <div id="sifir-ref-modal" class="no-print hidden fixed inset-0 z-[105] flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-sm">
+    <div class="glass-card modal-card-anim rounded-3xl p-5 sm:p-6 w-full max-w-md border border-purple-400/35 max-h-[88vh] flex flex-col">
+      <div class="flex items-center justify-between gap-3 mb-3">
+        <div>
+          <h3 class="text-xl font-black text-white flex items-center gap-2"><span>📖</span> Rujukan Sifir</h3>
+          <p class="text-xs text-slate-300">Pilih sifir untuk mengulang kaji sebelum memulakan misi.</p>
+        </div>
+        <button id="close-ref-btn" type="button" aria-label="Tutup rujukan sifir" class="w-9 h-9 rounded-xl bg-slate-800/80 border border-slate-600/60 text-slate-200 hover:text-white font-bold flex items-center justify-center flex-shrink-0 transition">✕</button>
+      </div>
+
+      <!-- Tab Pilihan Sifir 1–12 -->
+      <div id="sifir-ref-tabs" class="grid grid-cols-6 gap-1.5 mb-4"></div>
+
+      <!-- Tip Strategi & Senarai 12 Fakta Sifir -->
+      <div class="overflow-y-auto pr-1 flex-1">
+        <div id="sifir-ref-tip" class="rounded-2xl bg-cyan-950/55 border border-cyan-400/35 px-3.5 py-2.5 text-xs text-cyan-100 leading-relaxed mb-3"></div>
+        <div id="sifir-ref-grid" class="grid grid-cols-2 gap-2 text-sm"></div>
+      </div>
+
+      <button id="ref-start-this-btn" type="button" class="mt-4 w-full py-3 rounded-2xl bg-gradient-to-r from-cyan-500 to-indigo-500 hover:from-cyan-400 hover:to-indigo-400 text-slate-950 font-black text-sm min-h-[46px] transition">
+        Mula Misi Sifir Ini →
+      </button>
+    </div>
+  </div>
+
+  <!-- KANDUNGAN UTAMA -->
+  <div id="app-shell">
+    <main class="w-full max-w-xl mx-auto px-4 sm:px-5 pt-4 pb-10 min-h-screen flex flex-col">
+
+      <!-- BAR ATAS: Lencana Logo + Navigasi (Tiada Fungsi Muzik) -->
+      <header class="no-print mb-4">
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-3">
+          <!-- Lencana Logo Bulat (Klik untuk tukar logo secara pilihan) -->
+          <button
+            id="teacher-badge-btn"
+            type="button"
+            title="Klik untuk tukar logo"
+            aria-label="Tukar logo Cabaran Wira Sifir"
+            class="teacher-badge-ring relative w-16 h-16 sm:w-[70px] sm:h-[70px] rounded-full p-[3px] flex-shrink-0 transition hover:scale-105 active:scale-95"
+          >
+            <div class="teacher-avatar-slot w-full h-full rounded-full overflow-hidden bg-white relative flex items-center justify-center border border-amber-100">
+              <img id="header-teacher-img" src="LOGO.jpg" alt="Logo Cabaran Wira Sifir" class="teacher-photo-img w-full h-full object-contain object-center bg-white" onerror="handleTeacherImgError(this)" />
+              <div class="teacher-svg-fallback hidden w-full h-full"></div>
+            </div>
+          </button>
+
+          <!-- Butang Navigasi Ringkas: MISI SIFIR, Dashboard & Panduan -->
+          <nav class="flex flex-wrap items-center gap-2">
+            <button id="nav-misi-btn" type="button" class="nav-pill px-4 sm:px-5 py-2.5 rounded-2xl text-xs sm:text-sm font-extrabold text-white tracking-wide min-h-[44px]">
+              MISI SIFIR
+            </button>
+            <button id="nav-dashboard-btn" type="button" class="nav-pill px-4 sm:px-5 py-2.5 rounded-2xl text-xs sm:text-sm font-extrabold text-white min-h-[44px]">
+              Dashboard
+            </button>
+            <button id="nav-guide-btn" type="button" aria-label="Panduan permainan" class="nav-pill px-3.5 py-2.5 rounded-2xl text-xs sm:text-sm font-extrabold text-cyan-200 min-h-[44px]">
+              ? Panduan
+            </button>
+          </nav>
+        </div>
+
+        <!-- Bar Status Peserta Aktif -->
+        <div id="header-player-bar" class="hidden mb-2.5 flex items-center justify-between gap-2 px-3.5 py-2 rounded-2xl bg-slate-900/72 border border-slate-600/35 text-xs">
+          <span class="text-slate-300 truncate">Peserta: <strong id="header-player-name" class="text-cyan-200 uppercase"></strong></span>
+          <span id="header-player-progress" class="flex-shrink-0 font-extrabold text-amber-300">0/12 · ★ 0</span>
+        </div>
+
+        <div class="h-px w-full bg-gradient-to-r from-transparent via-slate-400/25 to-transparent"></div>
+      </header>
+
+      <!-- ==========================================================
+           PAPARAN 1: PENDAFTARAN NAMA PESERTA
+           ========================================================== -->
+      <section id="view-welcome" class="view-fade flex-1 flex flex-col justify-center">
+        <div class="glass-card relative overflow-hidden rounded-3xl p-6 sm:p-8">
+          <!-- Cahaya hiasan dalam kad -->
+          <div class="pointer-events-none absolute -top-20 -right-20 w-52 h-52 rounded-full bg-purple-600/25 blur-3xl"></div>
+          <div class="pointer-events-none absolute -bottom-20 -left-16 w-44 h-44 rounded-full bg-cyan-500/18 blur-3xl"></div>
+
+          <!-- Pratonton Logo di Paparan 1 -->
+          <div class="relative z-10 flex flex-col items-center text-center mb-4">
+            <div class="teacher-badge-ring relative w-28 h-28 sm:w-32 sm:h-32 rounded-full p-[5px] mb-3">
+              <div class="teacher-avatar-slot w-full h-full rounded-full overflow-hidden bg-white relative flex items-center justify-center border border-amber-100">
+                <img id="welcome-teacher-img" src="LOGO.jpg" alt="Logo Cabaran Wira Sifir" class="teacher-photo-img w-full h-full object-contain object-center bg-white" onerror="handleTeacherImgError(this)" />
+                <div class="teacher-svg-fallback hidden w-full h-full"></div>
+              </div>
+            </div>
+            <p class="text-xs font-semibold text-amber-200/95 tracking-wide">Bersama Cikgu JN-Jarinah Norman</p>
+          </div>
+
+          <h1 class="relative z-10 text-3xl sm:text-4xl font-black tracking-tight text-white text-center mb-2 leading-tight">
+            CABARAN <span class="title-gradient">WIRA SIFIR</span>
+          </h1>
+          <p class="relative z-10 text-sm sm:text-base text-slate-300 text-center mb-4">
+            Masukkan nama seperti yang mahu dicetak pada sijil.
+          </p>
+
+          <!-- Ringkasan 3 Langkah Sistematik -->
+          <div class="relative z-10 grid grid-cols-3 gap-2 mb-5 text-center">
+            <div class="rounded-2xl bg-slate-950/60 border border-cyan-400/25 px-2 py-2.5">
+              <div class="text-[11px] font-black text-cyan-300">1. DAFTAR</div>
+              <div class="text-[10px] text-slate-300 mt-0.5">Isi nama</div>
+            </div>
+            <div class="rounded-2xl bg-slate-950/60 border border-purple-400/25 px-2 py-2.5">
+              <div class="text-[11px] font-black text-purple-300">2. CABARAN</div>
+              <div class="text-[10px] text-slate-300 mt-0.5">Sifir 1 – 12</div>
+            </div>
+            <div class="rounded-2xl bg-slate-950/60 border border-amber-400/25 px-2 py-2.5">
+              <div class="text-[11px] font-black text-amber-300">3. SIJIL</div>
+              <div class="text-[10px] text-slate-300 mt-0.5">Jana sijil</div>
+            </div>
+          </div>
+
+          <div class="relative z-10 space-y-4">
+            <div>
+              <label for="student-name-input" class="block text-sm font-bold text-white mb-2">Nama peserta</label>
+              <input
+                id="student-name-input"
+                type="text"
+                maxlength="60"
+                autocomplete="name"
+                placeholder="Contoh: Nur Damia Qistina binti Amiruddin"
+                class="w-full px-4 py-3.5 rounded-2xl bg-slate-950/75 border-2 border-slate-400/50 focus:border-cyan-400 focus:ring-2 focus:ring-cyan-400/30 text-white placeholder-slate-400 text-base font-medium outline-none transition"
+              />
+            </div>
+
+            <!-- Pilihan Pantas Peserta Terdahulu -->
+            <div id="recent-students-wrap" class="hidden">
+              <p class="text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-2">Atau sambung rekod peserta:</p>
+              <div id="recent-students-list" class="flex flex-wrap gap-2"></div>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-3 pt-1">
+              <button id="start-mission-btn" type="button" class="flex-1 min-w-[160px] px-6 py-3.5 rounded-2xl bg-gradient-to-r from-cyan-500 to-indigo-500 hover:from-cyan-400 hover:to-indigo-400 text-slate-950 font-black text-base shadow-lg shadow-cyan-500/25 active:scale-[0.98] transition min-h-[48px]">
+                Mulakan misi →
+              </button>
+              <button id="welcome-back-btn" type="button" class="nav-pill px-6 py-3.5 rounded-2xl text-white font-bold text-base min-h-[48px]">
+                Kembali
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <p class="mt-6 text-center text-sm text-slate-400 font-medium">
+          Oleh <span class="text-slate-200 font-semibold">Cikgu JN-Jarinah Norman</span>
+        </p>
+      </section>
+
+      <!-- ==========================================================
+           PAPARAN 2: SENARAI 12 MISI SIFIR
+           ========================================================== -->
+      <section id="view-missions" class="view-fade hidden flex-1 flex flex-col">
+        <!-- Tajuk Hero Berhias Planet -->
+        <div class="relative mb-4 pt-1 pb-2 overflow-hidden">
+          <!-- Planet bercincin SVG hiasan -->
+          <svg class="pointer-events-none absolute -right-4 -top-6 w-48 h-40 opacity-55" viewBox="0 0 220 180" fill="none" aria-hidden="true">
+            <defs>
+              <radialGradient id="heroPlanet" cx="38%" cy="32%" r="70%">
+                <stop offset="0%" stop-color="#c4b5fd" />
+                <stop offset="55%" stop-color="#6d28d9" />
+                <stop offset="100%" stop-color="#1e1b4b" />
+              </radialGradient>
+            </defs>
+            <circle cx="122" cy="86" r="50" fill="url(#heroPlanet)" />
+            <ellipse cx="122" cy="88" rx="92" ry="18" transform="rotate(-17 122 88)" stroke="rgba(221,214,254,0.48)" stroke-width="5" />
+          </svg>
+
+          <h1 class="relative z-10 text-3xl sm:text-4xl font-black tracking-tight text-white leading-tight">
+            CABARAN <span class="title-gradient">WIRA SIFIR</span>
+          </h1>
+          <p class="relative z-10 text-sm sm:text-base text-slate-200/90 mt-1">
+            Pilih misi sifir untuk mulakan cabaran.
+          </p>
+        </div>
+
+        <div class="glass-card rounded-3xl p-5 sm:p-6">
+          <!-- Info Peserta & Butang Tukar Peserta -->
+          <div class="flex flex-wrap items-start justify-between gap-3 mb-3">
+            <div class="min-w-0 flex-1">
+              <h2 class="text-xl sm:text-2xl font-black text-white">12 Misi Sifir</h2>
+              <p id="active-student-name" class="text-sm sm:text-base font-extrabold text-cyan-200 uppercase tracking-wide mt-0.5 break-words">
+                NAMA PESERTA
+              </p>
+            </div>
+            <button id="change-student-btn" type="button" class="nav-pill px-4 py-2 rounded-2xl text-xs sm:text-sm font-bold text-white whitespace-nowrap min-h-[42px]">
+              Tukar peserta
+            </button>
+          </div>
+
+          <!-- Bar Kemajuan Keseluruhan -->
+          <div class="flex items-center justify-between text-sm text-slate-300 font-semibold mb-1.5">
+            <span id="missions-progress-text">0 / 12 misi selesai</span>
+            <span id="missions-stars-text" class="text-amber-300">★ 0 / 144</span>
+          </div>
+          <div class="w-full h-2.5 bg-slate-900/90 rounded-full overflow-hidden border border-slate-700/70 mb-4">
+            <div id="missions-progress-bar" class="h-full rounded-full bg-gradient-to-r from-cyan-400 via-purple-400 to-amber-400 transition-all duration-500" style="width: 0%"></div>
+          </div>
+
+          <p id="missions-helper-text" class="text-sm text-slate-300 mb-4">
+            Habiskan semua 12 misi (Sifir 1 hingga Sifir 12) untuk menjana sijil.
+          </p>
+
+          <!-- Tindakan Pantas: Sambung Misi Seterusnya & Rujukan Sifir -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 mb-3.5">
+            <button id="continue-mission-btn" type="button" class="px-4 py-3 rounded-2xl bg-gradient-to-r from-cyan-500 to-indigo-500 hover:from-cyan-400 hover:to-indigo-400 text-slate-950 font-black text-sm shadow-lg shadow-cyan-500/20 active:scale-[0.98] transition min-h-[46px]">
+              ▶ Mula Sifir 1
+            </button>
+            <button id="open-ref-btn" type="button" class="nav-pill px-4 py-3 rounded-2xl text-sm font-extrabold text-cyan-200 border-purple-400/40 min-h-[46px]">
+              📖 Rujukan Sifir (1–12)
+            </button>
+          </div>
+
+          <!-- Butang Jana Sijil (Berkunci sehingga 12/12 selesai, Bercahaya apabila lengkap) -->
+          <div id="cert-cta-wrapper" class="mb-4">
+            <button id="generate-cert-btn" type="button" class="w-full py-3.5 px-5 rounded-2xl font-bold text-sm sm:text-base transition flex items-center justify-center gap-2 min-h-[48px] bg-slate-900/75 border border-slate-600/60 text-slate-400">
+              🔒 Jana Sijil (0 / 12 misi selesai)
+            </button>
+          </div>
+
+          <!-- Kawalan Penapis & Urutan Soalan -->
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-4 pt-3 border-t border-slate-700/45">
+            <div class="flex flex-wrap items-center gap-1.5" role="tablist" aria-label="Penapis misi sifir">
+              <button type="button" data-filter="all" class="mission-filter-btn filter-pill active-filter px-3 py-1.5 rounded-xl text-xs font-bold min-h-[36px]">Semua (12)</button>
+              <button type="button" data-filter="pending" class="mission-filter-btn filter-pill px-3 py-1.5 rounded-xl text-xs font-bold min-h-[36px]">Belum</button>
+              <button type="button" data-filter="done" class="mission-filter-btn filter-pill px-3 py-1.5 rounded-xl text-xs font-bold min-h-[36px]">Selesai</button>
+            </div>
+            <button id="order-toggle-btn" type="button" class="filter-pill px-3 py-1.5 rounded-xl text-xs font-bold text-purple-200 border-purple-400/35 min-h-[36px]">
+              Soalan: Rawak
+            </button>
+          </div>
+
+          <!-- Grid 12 Kad Sifir -->
+          <div id="missions-grid" class="grid grid-cols-3 gap-3 sm:gap-3.5 pt-1"></div>
+          <p id="missions-empty-msg" class="hidden text-center text-sm text-slate-400 italic py-6"></p>
+        </div>
+
+        <p class="mt-6 text-center text-sm text-slate-400 font-medium">
+          Oleh <span class="text-slate-200 font-semibold">Cikgu JN-Jarinah Norman</span>
+        </p>
+      </section>
+
+      <!-- ==========================================================
+           PAPARAN 3: GELANGGANG PERMAINAN (SOALAN & 3 GERBANG)
+           ========================================================== -->
+      <section id="view-game" class="view-fade hidden flex-1 flex flex-col">
+        <div class="glass-card relative overflow-hidden rounded-3xl p-4 sm:p-6 pb-0 sm:pb-0">
+          <!-- Planet hiasan di belakang soalan -->
+          <svg class="pointer-events-none absolute -right-12 top-10 w-60 h-52 opacity-70" viewBox="0 0 240 200" fill="none" aria-hidden="true">
+            <defs>
+              <radialGradient id="gamePlanet" cx="35%" cy="30%" r="68%">
+                <stop offset="0%" stop-color="#e9d5ff" />
+                <stop offset="48%" stop-color="#7c3aed" />
+                <stop offset="100%" stop-color="#1e1b4b" />
+              </radialGradient>
+            </defs>
+            <circle cx="132" cy="100" r="56" fill="url(#gamePlanet)" />
+            <ellipse cx="132" cy="102" rx="102" ry="20" transform="rotate(-17 132 102)" stroke="rgba(221,214,254,0.52)" stroke-width="5.5" />
+          </svg>
+
+          <!-- Bar Info Atas -->
+          <div class="relative z-10 flex items-center justify-between gap-2 text-sm sm:text-base font-extrabold mb-2">
+            <div class="flex items-center gap-2 min-w-0">
+              <span id="game-mission-label" class="text-white truncate">Misi Sifir 1</span>
+              <span id="game-mode-badge" class="hidden sm:inline-block text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-slate-800/80 border border-slate-500/40 text-cyan-200">Rawak</span>
+            </div>
+            <span id="game-question-counter" class="text-slate-200 whitespace-nowrap">Soalan 1 / 12</span>
+            <span id="game-star-counter" class="text-amber-300 flex items-center gap-1 whitespace-nowrap">★ 0</span>
+          </div>
+
+          <!-- Bar Kemajuan Soalan -->
+          <div class="relative z-10 w-full h-2 rounded-full bg-slate-900/90 border border-slate-700/70 overflow-hidden mb-2">
+            <div id="game-progress-bar" class="h-full rounded-full bg-gradient-to-r from-cyan-400 to-purple-400 transition-all duration-300" style="width: 8%"></div>
+          </div>
+
+          <!-- Penjejak 12 Soalan (Hijau=Cubaan 1, Biru=Cubaan Semula, Putih=Semasa) -->
+          <div id="game-dots-bar" class="relative z-10 flex items-center gap-1 mb-4" aria-hidden="true"></div>
+
+          <!-- Soalan Matematik -->
+          <div class="relative z-10 text-center my-3 sm:my-4">
+            <div class="mb-2 flex items-center justify-center gap-2">
+              <span id="game-attempt-badge" class="inline-block text-[11px] font-bold px-3 py-1 rounded-full bg-emerald-500/15 border border-emerald-400/35 text-emerald-200">
+                Cubaan Pertama (+1 ★)
+              </span>
+            </div>
+            <div id="game-equation" class="text-5xl sm:text-6xl font-black tracking-tight text-white drop-shadow-[0_4px_16px_rgba(0,0,0,0.65)] mb-2.5">
+              5 × 5 = ?
+            </div>
+            <div class="flex flex-wrap items-center justify-center gap-2">
+              <p class="text-sm sm:text-base text-slate-200 font-medium">Pilih gerbang jawapan yang betul.</p>
+              <button id="game-hint-btn" type="button" class="px-3 py-1 rounded-xl text-xs font-extrabold text-amber-200 bg-amber-500/15 border border-amber-400/40 hover:bg-amber-500/25 transition min-h-[34px]">
+                💡 Tip
+              </button>
+            </div>
+            <div id="game-hint-box" class="hidden mt-2.5 mx-auto max-w-md rounded-2xl bg-slate-950/85 border border-amber-400/40 px-4 py-2.5 text-xs sm:text-sm text-amber-100 leading-relaxed"></div>
+          </div>
+
+          <!-- 3 Gerbang Jawapan -->
+          <div id="gates-container" class="relative z-20 grid grid-cols-3 gap-2.5 sm:gap-4 mt-5">
+            <button type="button" data-gate="0" class="answer-gate tone-teal py-5 sm:py-6 px-2 flex flex-col items-center justify-center min-h-[118px] sm:min-h-[132px]">
+              <span class="gate-value text-3xl sm:text-4xl font-black text-white leading-none mb-2">25</span>
+              <span class="text-[11px] sm:text-xs font-semibold text-slate-200/90">Gerbang 1</span>
+            </button>
+            <button type="button" data-gate="1" class="answer-gate tone-purple py-5 sm:py-6 px-2 flex flex-col items-center justify-center min-h-[118px] sm:min-h-[132px]">
+              <span class="gate-value text-3xl sm:text-4xl font-black text-white leading-none mb-2">60</span>
+              <span class="text-[11px] sm:text-xs font-semibold text-slate-200/90">Gerbang 2</span>
+            </button>
+            <button type="button" data-gate="2" class="answer-gate tone-pink py-5 sm:py-6 px-2 flex flex-col items-center justify-center min-h-[118px] sm:min-h-[132px]">
+              <span class="gate-value text-3xl sm:text-4xl font-black text-white leading-none mb-2">15</span>
+              <span class="text-[11px] sm:text-xs font-semibold text-slate-200/90">Gerbang 3</span>
+            </button>
+          </div>
+
+          <!-- Kawasan Lantai Grid & Robot Wira -->
+          <div class="cyber-floor-wrap">
+            <div class="cyber-floor-grid"></div>
+            <div id="robot-actor">
+              <div id="robot-anim-box" class="robot-bob">
+                <!-- Robot SVG Comel -->
+                <svg width="78" height="86" viewBox="0 0 90 100" fill="none" aria-hidden="true">
+                  <ellipse cx="45" cy="94" rx="22" ry="4.5" fill="rgba(45,212,191,0.3)" />
+                  <rect x="28" y="80" width="14" height="10" rx="5" fill="#2dd4bf" />
+                  <rect x="48" y="80" width="14" height="10" rx="5" fill="#2dd4bf" />
+                  <rect x="25" y="48" width="40" height="32" rx="13" fill="#cbd5e1" stroke="#e2e8f0" stroke-width="2" />
+                  <path d="M45 55 L48.2 61.5 L54.5 64 L48.2 66.5 L45 73 L41.8 66.5 L35.5 64 L41.8 61.5 Z" fill="#1e293b" />
+                  <rect x="14" y="10" width="62" height="38" rx="16" fill="#e2e8f0" />
+                  <rect x="20" y="16" width="50" height="26" rx="11" fill="#0f172a" />
+                  <circle cx="35" cy="29" r="3.5" fill="#5eead4" />
+                  <circle cx="55" cy="29" r="3.5" fill="#5eead4" />
+                </svg>
+              </div>
+            </div>
+          </div>
+
+          <!-- Maklum Balas & Butang Soalan Seterusnya -->
+          <div class="relative z-30 text-center pb-5 pt-2 min-h-[96px] flex flex-col items-center justify-center gap-3">
+            <p id="game-feedback" class="text-sm sm:text-base font-extrabold text-white drop-shadow px-2 min-h-[24px]"></p>
+            <button id="next-question-btn" type="button" class="hidden nav-pill px-7 py-3 rounded-2xl text-sm sm:text-base font-black text-white border-cyan-400/70 min-h-[46px]">
+              Soalan seterusnya
+            </button>
+          </div>
+        </div>
+
+        <!-- Bar Bawah Permainan -->
+        <div class="mt-4 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-400">
+          <button id="quit-game-btn" type="button" class="nav-pill px-4 py-2 rounded-xl text-xs font-bold text-slate-200 min-h-[40px]">
+            ← Keluar Misi
+          </button>
+          <span>Pintasan: <kbd class="px-1.5 py-0.5 rounded bg-slate-800 border border-slate-600 text-slate-200">1</kbd> <kbd class="px-1.5 py-0.5 rounded bg-slate-800 border border-slate-600 text-slate-200">2</kbd> <kbd class="px-1.5 py-0.5 rounded bg-slate-800 border border-slate-600 text-slate-200">3</kbd> · <kbd class="px-1.5 py-0.5 rounded bg-slate-800 border border-slate-600 text-slate-200">H</kbd> tip</span>
+        </div>
+      </section>
+
+      <!-- ==========================================================
+           PAPARAN 3B: KEPUTUSAN TAMAT SATU MISI SIFIR
+           (Tiada butang Ulang Sifir / Ulang Misi)
+           ========================================================== -->
+      <section id="view-mission-complete" class="view-fade hidden flex-1 flex flex-col justify-center">
+        <div class="glass-card rounded-3xl p-6 sm:p-8 text-center">
+          <div class="inline-flex items-center justify-center w-20 h-20 rounded-full bg-amber-400/15 border-2 border-amber-300/60 text-4xl mb-4 shadow-lg shadow-amber-500/20">
+            🌟
+          </div>
+          <h2 id="complete-title" class="text-2xl sm:text-3xl font-black text-white mb-2">Misi Sifir Selesai!</h2>
+          <p id="complete-subtitle" class="text-sm sm:text-base text-slate-300 mb-5">Tahniah atas usaha hebat anda!</p>
+
+          <!-- Statistik Misi -->
+          <div class="grid grid-cols-3 gap-2.5 sm:gap-3 mb-5">
+            <div class="rounded-2xl bg-slate-950/65 border border-amber-400/35 p-3">
+              <div id="complete-stars" class="text-xl sm:text-2xl font-black text-amber-300">★ 12/12</div>
+              <div class="text-[11px] sm:text-xs text-slate-300 mt-1">Bintang</div>
+            </div>
+            <div class="rounded-2xl bg-slate-950/65 border border-cyan-400/35 p-3">
+              <div id="complete-accuracy" class="text-xl sm:text-2xl font-black text-cyan-300">100%</div>
+              <div class="text-[11px] sm:text-xs text-slate-300 mt-1">Ketepatan</div>
+            </div>
+            <div class="rounded-2xl bg-slate-950/65 border border-purple-400/35 p-3">
+              <div id="complete-time" class="text-xl sm:text-2xl font-black text-purple-300">42 s</div>
+              <div class="text-[11px] sm:text-xs text-slate-300 mt-1">Masa</div>
+            </div>
+          </div>
+
+          <!-- Semakan Soalan Yang Perlu Latihan (jika ada) -->
+          <div id="complete-review-box" class="hidden mb-5 text-left rounded-2xl bg-slate-950/70 border border-cyan-400/30 p-4">
+            <p class="text-xs font-extrabold text-cyan-200 uppercase tracking-wider mb-2">📌 Nota Semakan (Untuk Diingat)</p>
+            <div id="complete-review-list" class="flex flex-wrap gap-2"></div>
+          </div>
+
+          <!-- Sepanduk Jana Sijil (Muncul apabila 12/12 selesai) -->
+          <div id="complete-cert-banner" class="hidden mb-5 p-4 rounded-2xl bg-gradient-to-r from-amber-500/20 via-yellow-400/15 to-cyan-500/20 border border-amber-300/50">
+            <p class="text-sm font-extrabold text-amber-200 mb-3">🏆 Tahniah! Semua 12 Misi Sifir (1 hingga 12) telah berjaya diselesaikan!</p>
+            <button id="complete-gen-cert-btn" type="button" class="btn-cert-ready w-full py-3.5 rounded-2xl text-base transition min-h-[48px]">
+              🏆 Jana Sijil Sekarang
+            </button>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-center gap-3">
+            <button id="complete-next-btn" type="button" class="px-6 py-3 rounded-2xl bg-gradient-to-r from-cyan-500 to-indigo-500 hover:from-cyan-400 hover:to-indigo-400 text-slate-950 font-black text-sm sm:text-base transition min-h-[46px]">
+              Sifir Seterusnya →
+            </button>
+            <button id="complete-back-missions-btn" type="button" class="nav-pill px-5 py-3 rounded-2xl text-white font-bold text-sm sm:text-base min-h-[46px]">
+              MISI SIFIR
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==========================================================
+           PAPARAN 4: SIJIL PENCAPAIAN
+           ========================================================== -->
+      <section id="view-certificate" class="view-fade hidden flex-1 flex flex-col">
+        <!-- Butang Tindakan Sijil (Disembunyikan semasa mencetak) -->
+        <div class="no-print flex flex-wrap items-center justify-center gap-2.5 mb-4">
+          <button id="print-cert-btn" type="button" class="nav-pill border-amber-400/60 px-4 sm:px-5 py-2.5 rounded-2xl text-xs sm:text-sm font-extrabold text-amber-200 min-h-[44px]">
+            🖨️ Cetak / PDF
+          </button>
+          <button id="download-png-btn" type="button" class="nav-pill border-cyan-400/60 px-4 sm:px-5 py-2.5 rounded-2xl text-xs sm:text-sm font-extrabold text-cyan-200 min-h-[44px]">
+            ⬇️ Muat Turun PNG
+          </button>
+          <button id="copy-summary-btn" type="button" class="nav-pill border-emerald-400/50 px-4 sm:px-5 py-2.5 rounded-2xl text-xs sm:text-sm font-extrabold text-emerald-200 min-h-[44px]">
+            📋 Salin Ringkasan
+          </button>
+          <button id="cert-back-btn" type="button" class="nav-pill px-4 sm:px-5 py-2.5 rounded-2xl text-xs sm:text-sm font-bold text-white min-h-[44px]">
+            MISI SIFIR
+          </button>
+        </div>
+
+        <!-- Kertas Sijil Pencapaian -->
+        <div class="certificate-paper rounded-xl p-2.5 sm:p-4 mx-auto w-full">
+          <div class="cert-outer-border p-1.5 sm:p-2">
+            <div class="cert-inner-border px-5 py-8 sm:px-9 sm:py-10 text-center flex flex-col items-center">
+
+              <!-- Lencana Logo Cabaran Wira Sifir -->
+              <div class="teacher-badge-ring relative w-28 h-28 sm:w-32 sm:h-32 rounded-full p-[4px] mb-5">
+                <div class="teacher-avatar-slot w-full h-full rounded-full overflow-hidden bg-white relative flex items-center justify-center border border-amber-100">
+                  <img id="cert-teacher-img" src="LOGO.jpg" alt="Logo Cabaran Wira Sifir" class="teacher-photo-img w-full h-full object-contain object-center bg-white" onerror="handleTeacherImgError(this)" />
+                  <div class="teacher-svg-fallback hidden w-full h-full"></div>
+                </div>
+              </div>
+
+              <h2 class="font-cert-serif text-3xl sm:text-4xl font-bold text-[#0f213d] tracking-tight mb-3">
+                Sijil Pencapaian
+              </h2>
+
+              <p class="text-sm sm:text-base text-slate-700 mb-4">
+                Dengan sukacitanya diberikan kepada
+              </p>
+
+              <h3 id="cert-student-name" class="font-cert-serif text-2xl sm:text-3xl font-extrabold uppercase tracking-wide text-[#7a5713] leading-snug mb-4 break-words max-w-full">
+                NAMA PESERTA
+              </h3>
+
+              <p class="text-sm sm:text-base text-slate-700 max-w-sm leading-relaxed mb-3">
+                atas kejayaan menyelesaikan kesemua 12 misi sifir dalam
+              </p>
+
+              <div class="text-xl sm:text-2xl font-black text-[#0f213d] tracking-tight mb-3">
+                CABARAN WIRA SIFIR
+              </div>
+
+              <p class="text-sm sm:text-base font-medium text-slate-700 mb-1.5">
+                Sifir 1 hingga 12 · 144 soalan
+              </p>
+
+              <p id="cert-stats-line" class="text-xs sm:text-sm font-semibold text-[#7a5713] bg-amber-100/70 border border-amber-300/70 rounded-full px-4 py-1 mb-4">
+                Bintang: 144 / 144 · Ketepatan: 100%
+              </p>
+
+              <p id="cert-date" class="text-sm sm:text-base text-slate-700 mb-1">
+                19 Disember 2026
+              </p>
+              <p id="cert-serial" class="text-[11px] font-bold tracking-widest uppercase text-slate-500 mb-6">
+                No. Sijil: CWS-2026-0001
+              </p>
+
+              <!-- Tandatangan & Nama Guru Rasmi -->
+              <div class="pt-3 border-t border-amber-500/45 w-64 max-w-full">
+                <p class="text-xs uppercase tracking-widest text-slate-500 font-semibold mb-1">Disahkan oleh</p>
+                <p class="text-base sm:text-lg font-extrabold text-[#0f213d]">
+                  Cikgu JN-Jarinah Norman
+                </p>
+              </div>
+
+            </div>
+          </div>
+        </div>
+
+        <p class="no-print mt-5 text-center text-sm text-slate-400 font-medium">
+          Oleh <span class="text-slate-200 font-semibold">Cikgu JN-Jarinah Norman</span>
+        </p>
+      </section>
+
+      <!-- ==========================================================
+           PAPARAN 5: DASHBOARD PENGGUNAAN
+           ========================================================== -->
+      <section id="view-dashboard" class="view-fade hidden flex-1 flex flex-col">
+        <div class="glass-card rounded-3xl p-5 sm:p-6">
+          <h2 class="text-2xl sm:text-3xl font-black text-white mb-1.5">Dashboard penggunaan</h2>
+          <p class="text-xs sm:text-sm text-slate-300 leading-relaxed mb-4">
+            Statistik penggunaan disimpan secara tempatan pada pelayar ini dan dikemas kini secara langsung mengikut setiap misi yang dimainkan.
+          </p>
+
+          <div class="flex flex-wrap items-center gap-2.5 mb-5">
+            <button id="dash-refresh-btn" type="button" class="nav-pill px-4 sm:px-5 py-2.5 rounded-2xl text-xs sm:text-sm font-bold text-white min-h-[42px]">
+              Muat semula
+            </button>
+            <button id="dash-export-btn" type="button" class="nav-pill border-cyan-400/50 px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-bold text-cyan-200 min-h-[42px]">
+              ⬇️ Eksport CSV
+            </button>
+            <button id="dash-reset-btn" type="button" class="px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-bold text-rose-200 bg-rose-950/50 border border-rose-500/40 hover:bg-rose-900/60 transition min-h-[42px]">
+              Padam rekod
+            </button>
+          </div>
+
+          <!-- 6 Kad Ringkasan -->
+          <div class="grid grid-cols-2 gap-3 mb-6">
+            <div class="rounded-2xl bg-slate-900/75 border border-slate-600/35 p-4">
+              <div id="dash-unique-players" class="text-3xl sm:text-4xl font-black text-cyan-300">0</div>
+              <div class="text-xs sm:text-sm text-slate-300 mt-1">Peserta unik</div>
+            </div>
+            <div class="rounded-2xl bg-slate-900/75 border border-slate-600/35 p-4">
+              <div id="dash-visits" class="text-3xl sm:text-4xl font-black text-cyan-300">0</div>
+              <div class="text-xs sm:text-sm text-slate-300 mt-1">Kunjungan</div>
+            </div>
+            <div class="rounded-2xl bg-slate-900/75 border border-slate-600/35 p-4">
+              <div id="dash-started" class="text-3xl sm:text-4xl font-black text-cyan-300">0</div>
+              <div class="text-xs sm:text-sm text-slate-300 mt-1">Misi dimulakan</div>
+            </div>
+            <div class="rounded-2xl bg-slate-900/75 border border-slate-600/35 p-4">
+              <div id="dash-completed" class="text-3xl sm:text-4xl font-black text-cyan-300">0</div>
+              <div class="text-xs sm:text-sm text-slate-300 mt-1">Misi selesai</div>
+            </div>
+            <div class="rounded-2xl bg-slate-900/75 border border-slate-600/35 p-4">
+              <div id="dash-accuracy" class="text-3xl sm:text-4xl font-black text-cyan-300">0%</div>
+              <div class="text-xs sm:text-sm text-slate-300 mt-1">Ketepatan</div>
+            </div>
+            <div class="rounded-2xl bg-slate-900/75 border border-slate-600/35 p-4">
+              <div id="dash-playtime" class="text-3xl sm:text-4xl font-black text-cyan-300">0 min</div>
+              <div class="text-xs sm:text-sm text-slate-300 mt-1">Masa bermain (misi selesai)</div>
+            </div>
+          </div>
+
+          <!-- Jadual Mengikut Sifir 1 - 12 -->
+          <div class="overflow-x-auto -mx-2 px-2">
+            <table class="w-full text-left border-collapse text-sm">
+              <thead>
+                <tr class="border-b border-slate-600/50 text-white text-xs sm:text-sm">
+                  <th class="py-2.5 pr-2 font-bold">Sifir</th>
+                  <th class="py-2.5 px-1.5 font-bold text-center">Mula</th>
+                  <th class="py-2.5 px-1.5 font-bold text-center">Tamat</th>
+                  <th class="py-2.5 px-2 font-bold text-center">Ketepatan</th>
+                  <th class="py-2.5 px-1.5 font-bold text-right whitespace-nowrap">Purata masa</th>
+                  <th class="py-2.5 pl-2 font-bold text-right whitespace-nowrap">Status</th>
+                </tr>
+              </thead>
+              <tbody id="dash-sifir-tbody" class="divide-y divide-slate-700/45 text-slate-200"></tbody>
+            </table>
+          </div>
+
+          <!-- Ringkasan Rekod Peserta -->
+          <div class="mt-6 pt-5 border-t border-slate-600/40">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+              <h3 class="text-base font-extrabold text-white">Rekod Peserta</h3>
+              <input
+                id="dash-search-input"
+                type="search"
+                placeholder="Cari nama peserta..."
+                class="w-full sm:w-52 px-3.5 py-2 rounded-xl bg-slate-950/75 border border-slate-600/60 focus:border-cyan-400 text-xs sm:text-sm text-white placeholder-slate-400 outline-none transition"
+              />
+            </div>
+            <div id="dash-students-list" class="space-y-2 text-sm text-slate-300"></div>
+          </div>
+        </div>
+
+        <p class="mt-6 text-center text-sm text-slate-400 font-medium">
+          Oleh <span class="text-slate-200 font-semibold">Cikgu JN-Jarinah Norman</span>
+        </p>
+      </section>
+
+    </main>
+  </div>
+
+  <script>
+    // ==========================================================
+    // KONFIGURASI UTAMA: CABARAN WIRA SIFIR
+    // ==========================================================
+    const APP_TITLE = 'CABARAN WIRA SIFIR';
+    const TEACHER_NAME = 'Cikgu JN-Jarinah Norman';
+    const DEFAULT_LOGO_SRC = 'LOGO.jpg';
+    const STORAGE_KEY = 'cabaran_wira_sifir_data_v1';
+    const LOGO_MIGRATION_VERSION = 'logo-cws-v2';
+    const TONES = ['tone-teal', 'tone-purple', 'tone-pink', 'tone-amber', 'tone-emerald', 'tone-blue'];
+
+    let svgFallbackCounter = 0;
+
+    // SVG sokongan yang sepadan dengan LOGO.jpg (lingkaran cat air pelangi, topi konvo, blok 1–5)
+    function buildLogoSvgMarkup() {
+      svgFallbackCounter += 1;
+      const uid = `cwslogo${svgFallbackCounter}`;
+      return `
+        <svg viewBox="0 0 240 240" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Logo Cabaran Wira Sifir">
+          <defs>
+            <filter id="${uid}-blur" x="-30%" y="-30%" width="160%" height="160%">
+              <feGaussianBlur stdDeviation="12" />
+            </filter>
+            <clipPath id="${uid}-clip">
+              <circle cx="120" cy="120" r="118" />
+            </clipPath>
+          </defs>
+          <g clip-path="url(#${uid}-clip)">
+            <rect width="240" height="240" fill="#ffffff" />
+            <!-- Lingkaran Cat Air Pelangi -->
+            <g filter="url(#${uid}-blur)" opacity="0.88">
+              <circle cx="52" cy="52" r="56" fill="#ff5b73" />
+              <circle cx="128" cy="24" r="52" fill="#ff9f43" />
+              <circle cx="198" cy="58" r="54" fill="#ffe14d" />
+              <circle cx="212" cy="138" r="54" fill="#5cd65c" />
+              <circle cx="166" cy="206" r="54" fill="#38bdf8" />
+              <circle cx="78" cy="206" r="56" fill="#8b5cf6" />
+              <circle cx="28" cy="134" r="54" fill="#e879f9" />
+            </g>
+            <!-- Bulatan Putih Tengah -->
+            <circle cx="120" cy="120" r="82" fill="#ffffff" />
+
+            <!-- Topi Konvokesyen (Mortarboard) -->
+            <polygon points="120,60 190,89 120,115 50,89" fill="#0088a8" />
+            <path d="M88,98 L88,125 C88,133 152,133 152,125 L152,98 Z" fill="#007a99" />
+            <path d="M91,100 L91,124 C91,129 149,129 149,124 L149,100 Z" fill="#ffffff" />
+            <path d="M95,103 L95,123 C95,127 145,127 145,123 L145,103 Z" fill="#0088a8" />
+            <!-- Rambu Kiri Topi -->
+            <rect x="74" y="88" width="5.5" height="32" rx="2.5" fill="#0088a8" />
+            <circle cx="76.7" cy="117" r="4.5" fill="#0088a8" />
+            <rect x="71.5" y="119" width="10.5" height="14" rx="5" fill="#0088a8" />
+
+            <!-- Blok 1–5 -->
+            <g transform="translate(120,97) rotate(6)">
+              <rect x="-13" y="-12" width="26" height="24" rx="5" fill="#2e8ee0" />
+              <rect x="-15" y="-14" width="26" height="24" rx="5" fill="#4cb8ff" />
+              <text x="-2" y="5" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-size="18" font-weight="900" fill="#ffffff">1</text>
+            </g>
+            <g transform="translate(105,120) rotate(-7)">
+              <rect x="-12" y="-11" width="25" height="23" rx="5" fill="#e5b000" />
+              <rect x="-14" y="-13" width="25" height="23" rx="5" fill="#ffd800" />
+              <text x="-1.5" y="6" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-size="17.5" font-weight="900" fill="#ffffff">2</text>
+            </g>
+            <g transform="translate(133,121) rotate(5)">
+              <rect x="-12" y="-11" width="25" height="23" rx="5" fill="#c93618" />
+              <rect x="-14" y="-13" width="25" height="23" rx="5" fill="#f34e2a" />
+              <text x="-1.5" y="6" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-size="17.5" font-weight="900" fill="#ffffff">3</text>
+            </g>
+            <g transform="translate(106,143) rotate(-6)">
+              <rect x="-12" y="-11" width="25" height="23" rx="5" fill="#287dc9" />
+              <rect x="-14" y="-13" width="25" height="23" rx="5" fill="#43a9f5" />
+              <text x="-1.5" y="6" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-size="17.5" font-weight="900" fill="#ffffff">4</text>
+            </g>
+            <g transform="translate(134,144) rotate(7)">
+              <rect x="-12" y="-11" width="25" height="23" rx="5" fill="#e0ab00" />
+              <rect x="-14" y="-13" width="25" height="23" rx="5" fill="#ffd400" />
+              <text x="-1.5" y="6" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-size="17.5" font-weight="900" fill="#ffffff">5</text>
+            </g>
+
+            <!-- Teks CABARAN & WIRA SIFIR -->
+            <g transform="translate(108,62) rotate(-18)">
+              <text x="0" y="0" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-size="22" font-style="italic" font-weight="900" fill="#09090b" letter-spacing="0.5">CABARAN</text>
+            </g>
+            <g transform="translate(128,171) rotate(-14)">
+              <text x="0" y="0" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-size="25.5" font-weight="900" fill="#09090b" letter-spacing="-0.6">WIRA SIFIR</text>
+            </g>
+          </g>
+        </svg>
+      `;
+    }
+
+    // Lukis logo sokongan terus pada kanvas apabila LOGO.jpg tidak tersedia / disekat CORS pada PNG
+    function drawFallbackLogoOnCanvas(ctx, cx, cy, r) {
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(cx, cy, r, 0, Math.PI * 2);
+      ctx.clip();
+
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(cx - r, cy - r, r * 2, r * 2);
+
+      // Lapisan cat air pelangi lembut
+      const blobs = [
+        { dx: -0.58, dy: -0.58, rad: 0.62, color: 'rgba(255, 91, 115, 0.72)' },
+        { dx: 0.08, dy: -0.78, rad: 0.56, color: 'rgba(255, 159, 67, 0.72)' },
+        { dx: 0.66, dy: -0.52, rad: 0.58, color: 'rgba(255, 225, 77, 0.75)' },
+        { dx: 0.76, dy: 0.16, rad: 0.58, color: 'rgba(92, 214, 92, 0.68)' },
+        { dx: 0.36, dy: 0.74, rad: 0.6, color: 'rgba(56, 189, 248, 0.72)' },
+        { dx: -0.36, dy: 0.72, rad: 0.6, color: 'rgba(139, 92, 246, 0.7)' },
+        { dx: -0.78, dy: 0.14, rad: 0.58, color: 'rgba(232, 121, 249, 0.68)' }
+      ];
+      blobs.forEach((b) => {
+        const bx = cx + b.dx * r;
+        const by = cy + b.dy * r;
+        const grad = ctx.createRadialGradient(bx, by, 2, bx, by, b.rad * r);
+        grad.addColorStop(0, b.color);
+        grad.addColorStop(1, 'rgba(255,255,255,0)');
+        ctx.fillStyle = grad;
+        ctx.beginPath();
+        ctx.arc(bx, by, b.rad * r, 0, Math.PI * 2);
+        ctx.fill();
+      });
+
+      // Bulatan putih dalaman
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath();
+      ctx.arc(cx, cy, r * 0.68, 0, Math.PI * 2);
+      ctx.fill();
+
+      const s = r / 120;
+      ctx.translate(cx - 120 * s, cy - 120 * s);
+      ctx.scale(s, s);
+
+      // Topi Konvo
+      ctx.fillStyle = '#0088a8';
+      ctx.beginPath();
+      ctx.moveTo(120, 60);
+      ctx.lineTo(190, 89);
+      ctx.lineTo(120, 115);
+      ctx.lineTo(50, 89);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.fillStyle = '#007a99';
+      ctx.fillRect(88, 98, 64, 28);
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(92, 100, 56, 26);
+      ctx.fillStyle = '#0088a8';
+      ctx.fillRect(96, 103, 48, 23);
+
+      // Rambu kiri
+      ctx.fillRect(74, 88, 5.5, 34);
+      ctx.beginPath();
+      ctx.arc(76.7, 117, 4.5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.beginPath();
+      ctx.roundRect(71.5, 119, 10.5, 14, 5);
+      ctx.fill();
+
+      // Fungsi lukis blok
+      const drawBlock = (tx, ty, rotDeg, backCol, frontCol, num) => {
+        ctx.save();
+        ctx.translate(tx, ty);
+        ctx.rotate((rotDeg * Math.PI) / 180);
+        ctx.fillStyle = backCol;
+        ctx.beginPath();
+        ctx.roundRect(-12, -11, 25, 23, 5);
+        ctx.fill();
+        ctx.fillStyle = frontCol;
+        ctx.beginPath();
+        ctx.roundRect(-14, -13, 25, 23, 5);
+        ctx.fill();
+        ctx.fillStyle = '#ffffff';
+        ctx.font = '900 17px Inter, Arial, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(num, -1.5, -0.5);
+        ctx.restore();
+      };
+
+      drawBlock(120, 97, 6, '#2e8ee0', '#4cb8ff', '1');
+      drawBlock(105, 120, -7, '#e5b000', '#ffd800', '2');
+      drawBlock(133, 121, 5, '#c93618', '#f34e2a', '3');
+      drawBlock(106, 143, -6, '#287dc9', '#43a9f5', '4');
+      drawBlock(134, 144, 7, '#e0ab00', '#ffd400', '5');
+
+      // Teks CABARAN & WIRA SIFIR
+      ctx.fillStyle = '#09090b';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'alphabetic';
+
+      ctx.save();
+      ctx.translate(108, 62);
+      ctx.rotate((-18 * Math.PI) / 180);
+      ctx.font = 'italic 900 22px Inter, Arial, sans-serif';
+      ctx.fillText('CABARAN', 0, 0);
+      ctx.restore();
+
+      ctx.save();
+      ctx.translate(128, 171);
+      ctx.rotate((-14 * Math.PI) / 180);
+      ctx.font = '900 25px Inter, Arial, sans-serif';
+      ctx.fillText('WIRA SIFIR', 0, 0);
+      ctx.restore();
+
+      ctx.restore();
+    }
+
+    // ==========================================================
+    // STORAN DATA TEMPATAN (localStorage)
+    // ==========================================================
+    function createEmptyState() {
+      const perSifir = {};
+      for (let i = 1; i <= 12; i++) {
+        perSifir[String(i)] = {
+          starts: 0,
+          completes: 0,
+          questions: 0,
+          correctFirstTry: 0,
+          totalTimeSec: 0
+        };
+      }
+      return {
+        currentStudentKey: '',
+        customTeacherPhoto: '',
+        logoVersion: LOGO_MIGRATION_VERSION,
+        questionOrder: 'random',
+        students: {},
+        analytics: {
+          visits: 0,
+          missionsStarted: 0,
+          missionsCompleted: 0,
+          totalQuestions: 0,
+          totalFirstTryCorrect: 0,
+          totalCompletedTimeSec: 0,
+          perSifir
+        }
+      };
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return createEmptyState();
+        const parsed = JSON.parse(raw);
+        const base = createEmptyState();
+        const merged = {
+          ...base,
+          ...parsed,
+          questionOrder: parsed.questionOrder === 'sequential' ? 'sequential' : 'random',
+          students: parsed.students || {},
+          analytics: {
+            ...base.analytics,
+            ...(parsed.analytics || {}),
+            perSifir: { ...base.analytics.perSifir, ...((parsed.analytics && parsed.analytics.perSifir) || {}) }
+          }
+        };
+        // Pastikan migrasi kepada LOGO.jpg menggantikan gambar lama tanpa menjejaskan rekod peserta
+        if (parsed.logoVersion !== LOGO_MIGRATION_VERSION) {
+          merged.customTeacherPhoto = '';
+          merged.logoVersion = LOGO_MIGRATION_VERSION;
+        }
+        return merged;
+      } catch (err) {
+        console.error('Gagal membaca data tempatan:', err);
+        return createEmptyState();
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+      } catch (err) {
+        console.warn('Tidak dapat menyimpan data ke storan pelayar:', err);
+      }
+    }
+
+    let appState = loadState();
+    let currentTeacherPhoto = appState.customTeacherPhoto || '';
+    let currentGame = null;
+    let confirmCallback = null;
+    let activeView = 'view-welcome';
+    let missionFilter = 'all';
+    let refActiveSifir = 1;
+
+    // ==========================================================
+    // UTILITI UMUM & KESELAMATAN
+    // ==========================================================
+    function escapeHtml(text) {
+      return String(text ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function shuffleArray(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function formatDurationShort(sec) {
+      const s = Math.max(1, Math.round(sec || 0));
+      if (s < 60) return `${s} s`;
+      const m = Math.floor(s / 60);
+      const rem = s % 60;
+      return rem > 0 ? `${m}m ${rem}s` : `${m} min`;
+    }
+
+    function formatMalayDate(dateObj) {
+      const months = [
+        'Januari', 'Februari', 'Mac', 'April', 'Mei', 'Jun',
+        'Julai', 'Ogos', 'September', 'Oktober', 'November', 'Disember'
+      ];
+      return `${dateObj.getDate()} ${months[dateObj.getMonth()]} ${dateObj.getFullYear()}`;
+    }
+
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toast-container');
+      if (!container) return;
+      const toneMap = {
+        success: 'bg-emerald-950/95 border-emerald-400/60 text-emerald-100',
+        warn: 'bg-amber-950/95 border-amber-400/60 text-amber-100',
+        error: 'bg-rose-950/95 border-rose-400/60 text-rose-100',
+        info: 'bg-slate-900/95 border-cyan-400/50 text-cyan-100'
+      };
+      const el = document.createElement('div');
+      el.className = `toast-item pointer-events-auto rounded-2xl border px-4 py-3 text-sm font-semibold shadow-xl text-center ${toneMap[type] || toneMap.info}`;
+      el.textContent = message;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.style.transition = 'opacity 0.25s ease, transform 0.25s ease';
+        el.style.opacity = '0';
+        el.style.transform = 'translateY(-6px)';
+        setTimeout(() => el.remove(), 260);
+      }, 2800);
+    }
+
+    function launchConfetti(count = 24) {
+      const colors = ['#2dd4bf', '#a78bfa', '#f472b6', '#facc15', '#34d399', '#38bdf8'];
+      for (let i = 0; i < count; i++) {
+        const piece = document.createElement('span');
+        piece.className = 'confetti-piece';
+        piece.style.left = `${Math.random() * 100}%`;
+        piece.style.background = colors[i % colors.length];
+        piece.style.setProperty('--fall-dur', `${1.6 + Math.random() * 1.4}s`);
+        piece.style.setProperty('--drift-x', `${Math.round((Math.random() - 0.5) * 140)}px`);
+        piece.style.animationDelay = `${Math.random() * 0.25}s`;
+        document.body.appendChild(piece);
+        setTimeout(() => piece.remove(), 3400);
+      }
+    }
+
+    function copyTextFallback(text) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed';
+      ta.style.left = '-9999px';
+      document.body.appendChild(ta);
+      ta.select();
+      let ok = false;
+      try {
+        ok = document.execCommand('copy');
+      } catch (err) {
+        ok = false;
+      }
+      ta.remove();
+      return ok;
+    }
+
+    // ==========================================================
+    // PENYELARASAN LOGO DI SEMUA PAPARAN (TERMASUK SIJIL)
+    // ==========================================================
+    function applyLogoFallback(imgEl) {
+      if (!imgEl) return;
+      imgEl.classList.add('hidden');
+      const slot = imgEl.closest('.teacher-avatar-slot');
+      if (!slot) return;
+      const fb = slot.querySelector('.teacher-svg-fallback');
+      if (fb) {
+        if (!fb.innerHTML.trim()) fb.innerHTML = buildLogoSvgMarkup();
+        fb.classList.remove('hidden');
+      }
+    }
+    window.__applyLogoFallback = applyLogoFallback;
+
+    function syncTeacherPhotoEverywhere() {
+      const imgs = document.querySelectorAll('.teacher-photo-img');
+      imgs.forEach((img) => {
+        const slot = img.closest('.teacher-avatar-slot');
+        const fb = slot ? slot.querySelector('.teacher-svg-fallback') : null;
+        if (currentTeacherPhoto) {
+          img.dataset.custom = 'true';
+          img.src = currentTeacherPhoto;
+          img.classList.remove('hidden');
+          if (fb) fb.classList.add('hidden');
+        } else {
+          img.dataset.custom = 'false';
+          if (img.getAttribute('src') !== DEFAULT_LOGO_SRC) {
+            img.src = DEFAULT_LOGO_SRC;
+          }
+          if (img.complete && img.naturalWidth === 0) {
+            applyLogoFallback(img);
+          } else {
+            img.classList.remove('hidden');
+            if (fb) fb.classList.add('hidden');
+          }
+        }
+      });
+    }
+
+    function resetLogoToDefault() {
+      currentTeacherPhoto = '';
+      appState.customTeacherPhoto = '';
+      saveState();
+      document.querySelectorAll('.teacher-photo-img').forEach((img) => {
+        img.dataset.custom = 'false';
+        img.classList.remove('hidden');
+        img.src = DEFAULT_LOGO_SRC;
+      });
+      document.querySelectorAll('.teacher-svg-fallback').forEach((fb) => fb.classList.add('hidden'));
+      // Semak semula sama ada LOGO.jpg gagal dimuat
+      setTimeout(syncTeacherPhotoEverywhere, 180);
+      showToast('Logo ditetapkan semula kepada LOGO.jpg.', 'info');
+    }
+
+    function handleCustomLogoUpload(file) {
+      if (!file) return;
+      if (!file.type.startsWith('image/')) {
+        showToast('Sila pilih fail gambar (PNG, JPG atau WEBP).', 'warn');
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        const dataUrl = ev.target && ev.target.result;
+        if (!dataUrl) return;
+        // Kecilkan gambar supaya ringan dan mudah disimpan dalam localStorage
+        const img = new Image();
+        img.onload = () => {
+          try {
+            const maxDim = 420;
+            const scale = Math.min(1, maxDim / Math.max(img.width, img.height));
+            const canvas = document.createElement('canvas');
+            canvas.width = Math.max(1, Math.round(img.width * scale));
+            canvas.height = Math.max(1, Math.round(img.height * scale));
+            const ctx = canvas.getContext('2d');
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+            const compactUrl = canvas.toDataURL('image/jpeg', 0.9);
+            currentTeacherPhoto = compactUrl;
+            appState.customTeacherPhoto = compactUrl;
+            appState.logoVersion = LOGO_MIGRATION_VERSION;
+            saveState();
+            syncTeacherPhotoEverywhere();
+            showToast('Logo berjaya dikemas kini pada semua paparan & sijil!', 'success');
+          } catch (err) {
+            currentTeacherPhoto = dataUrl;
+            appState.customTeacherPhoto = dataUrl;
+            appState.logoVersion = LOGO_MIGRATION_VERSION;
+            saveState();
+            syncTeacherPhotoEverywhere();
+            showToast('Logo berjaya dikemas kini!', 'success');
+          }
+        };
+        img.onerror = () => showToast('Gagal membaca fail gambar yang dipilih.', 'error');
+        img.src = dataUrl;
+      };
+      reader.onerror = () => showToast('Gagal memuat naik gambar.', 'error');
+      reader.readAsDataURL(file);
+    }
+
+    // ==========================================================
+    // MODAL PENGESAHAN, PANDUAN & RUJUKAN SIFIR
+    // ==========================================================
+    function openConfirmModal(title, message, onConfirm, okLabel = 'Ya, Padam', okStyle = 'danger') {
+      document.getElementById('confirm-title').textContent = title;
+      document.getElementById('confirm-message').textContent = message;
+      const okBtn = document.getElementById('confirm-ok-btn');
+      okBtn.textContent = okLabel;
+      okBtn.className = okStyle === 'primary'
+        ? 'px-5 py-2.5 rounded-2xl text-sm font-bold text-slate-950 bg-cyan-400 hover:bg-cyan-300 shadow-lg transition min-h-[44px]'
+        : 'px-5 py-2.5 rounded-2xl text-sm font-bold text-white bg-rose-600 hover:bg-rose-500 shadow-lg transition min-h-[44px]';
+      confirmCallback = onConfirm;
+      document.getElementById('confirm-modal').classList.remove('hidden');
+    }
+
+    function closeConfirmModal() {
+      document.getElementById('confirm-modal').classList.add('hidden');
+      confirmCallback = null;
+    }
+
+    function openGuideModal() {
+      document.getElementById('guide-modal').classList.remove('hidden');
+    }
+    function closeGuideModal() {
+      document.getElementById('guide-modal').classList.add('hidden');
+    }
+
+    function getMathHint(a, b) {
+      switch (Number(a)) {
+        case 1: return 'Tip Sifir 1: Apa-apa nombor yang didarab dengan 1, jawapannya ialah nombor itu sendiri.';
+        case 2: return `Tip Sifir 2: Ganda dua kali! Cuba kira ${b} + ${b}.`;
+        case 3: return `Tip Sifir 3: Kira secara langkau 3 (3, 6, 9, ...) sebanyak ${b} kali.`;
+        case 4: return `Tip Sifir 4: Gandakan ${b} dahulu (${b * 2}), kemudian gandakan sekali lagi!`;
+        case 5: return 'Tip Sifir 5: Jawapan sifir 5 sentiasa berakhir dengan angka 0 (genap) atau 5 (ganjil).';
+        case 6: return `Tip Sifir 6: Kira (5 × ${b}) = ${5 * b}, kemudian tambah lagi ${b}.`;
+        case 7: return `Tip Sifir 7: Pecahkan kepada (5 × ${b}) + (2 × ${b}).`;
+        case 8: return `Tip Sifir 8: Kira (4 × ${b}) dahulu, kemudian gandakan dua kali.`;
+        case 9: return `Tip Sifir 9: Kira (10 × ${b}) = ${10 * b}, kemudian tolak ${b}.`;
+        case 10: return `Tip Sifir 10: Tulis nombor ${b} dan letak satu sifar (0) di belakangnya.`;
+        case 11: return b <= 9
+          ? `Tip Sifir 11: Untuk darab 1 hingga 9, cuma ulang angka ${b} dua kali!`
+          : `Tip Sifir 11: Kira (10 × ${b}) + ${b}.`;
+        case 12: return `Tip Sifir 12: Pecahkan kepada (10 × ${b}) + (2 × ${b}).`;
+        default: return 'Kira dengan tenang langkah demi langkah.';
+      }
+    }
+
+    function openSifirRefModal(initialSifir = 1) {
+      refActiveSifir = Math.min(12, Math.max(1, Number(initialSifir) || 1));
+      renderSifirRefContent();
+      document.getElementById('sifir-ref-modal').classList.remove('hidden');
+    }
+    function closeSifirRefModal() {
+      document.getElementById('sifir-ref-modal').classList.add('hidden');
+    }
+
+    function renderSifirRefContent() {
+      const tabsEl = document.getElementById('sifir-ref-tabs');
+      tabsEl.innerHTML = '';
+      for (let s = 1; s <= 12; s++) {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.textContent = String(s);
+        btn.className = s === refActiveSifir
+          ? 'py-2 rounded-xl text-xs font-black bg-cyan-400 text-slate-950 shadow'
+          : 'py-2 rounded-xl text-xs font-bold bg-slate-900/75 border border-slate-700/70 text-slate-200 hover:border-cyan-400/50 transition';
+        btn.addEventListener('click', () => {
+          refActiveSifir = s;
+          renderSifirRefContent();
+        });
+        tabsEl.appendChild(btn);
+      }
+
+      document.getElementById('sifir-ref-tip').textContent = getMathHint(refActiveSifir, 6);
+      const grid = document.getElementById('sifir-ref-grid');
+      grid.innerHTML = '';
+      for (let m = 1; m <= 12; m++) {
+        const item = document.createElement('div');
+        item.className = 'rounded-xl bg-slate-900/80 border border-slate-700/65 px-3 py-2 flex items-center justify-between font-bold';
+        item.innerHTML = `<span class="text-slate-300">${refActiveSifir} × ${m}</span><span class="text-cyan-300 font-black">= ${refActiveSifir * m}</span>`;
+        grid.appendChild(item);
+      }
+
+      document.getElementById('ref-start-this-btn').textContent = `Mula Misi Sifir ${refActiveSifir} →`;
+    }
+
+    // ==========================================================
+    // DATA PESERTA & NAVIGASI PAPARAN
+    // ==========================================================
+    function getActiveStudent() {
+      if (!appState.currentStudentKey) return null;
+      return appState.students[appState.currentStudentKey] || null;
+    }
+
+    function getStudentProgress(student) {
+      if (!student || !student.completedMissions) {
+        return { completedCount: 0, totalStars: 0, avgAccuracy: 0, allDone: false };
+      }
+      const entries = Object.values(student.completedMissions);
+      const completedCount = entries.length;
+      const totalStars = entries.reduce((sum, e) => sum + (e.bestStars || 0), 0);
+      const avgAccuracy = completedCount > 0
+        ? Math.round(entries.reduce((sum, e) => sum + (e.bestAccuracy || 0), 0) / completedCount)
+        : 0;
+      return {
+        completedCount,
+        totalStars,
+        avgAccuracy,
+        allDone: completedCount >= 12
+      };
+    }
+
+    function getNextIncompleteSifir(student, preferAfter = 0) {
+      if (!student) return 1;
+      const doneMap = student.completedMissions || {};
+      for (let i = preferAfter + 1; i <= 12; i++) {
+        if (!doneMap[String(i)]) return i;
+      }
+      for (let i = 1; i <= preferAfter; i++) {
+        if (!doneMap[String(i)]) return i;
+      }
+      return null;
+    }
+
+    function ensureCertSerial(student) {
+      if (!student) return 'CWS-2026-0000';
+      if (!student.certSerial) {
+        const year = new Date().getFullYear();
+        const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+        let code = '';
+        for (let i = 0; i < 4; i++) {
+          code += chars.charAt(Math.floor(Math.random() * chars.length));
+        }
+        student.certSerial = `CWS-${year}-${code}`;
+        saveState();
+      }
+      return student.certSerial;
+    }
+
+    function showView(viewId) {
+      const views = [
+        'view-welcome',
+        'view-missions',
+        'view-game',
+        'view-mission-complete',
+        'view-certificate',
+        'view-dashboard'
+      ];
+      views.forEach((id) => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        if (id === viewId) {
+          el.classList.remove('hidden');
+          // Ulang animasi masuk dengan lembut
+          el.classList.remove('view-fade');
+          void el.offsetWidth;
+          el.classList.add('view-fade');
+        } else {
+          el.classList.add('hidden');
+        }
+      });
+      activeView = viewId;
+
+      // Kemas kini status aktif butang navigasi atas
+      const misiBtn = document.getElementById('nav-misi-btn');
+      const dashBtn = document.getElementById('nav-dashboard-btn');
+      misiBtn.classList.toggle('active-nav', ['view-missions', 'view-game', 'view-mission-complete', 'view-certificate'].includes(viewId));
+      dashBtn.classList.toggle('active-nav', viewId === 'view-dashboard');
+
+      // Papar bar status peserta pada paparan dalaman
+      const student = getActiveStudent();
+      const playerBar = document.getElementById('header-player-bar');
+      if (playerBar) {
+        if (student && viewId !== 'view-welcome') {
+          const p = getStudentProgress(student);
+          document.getElementById('header-player-name').textContent = student.displayName;
+          document.getElementById('header-player-progress').textContent = `${p.completedCount}/12 · ★ ${p.totalStars}`;
+          playerBar.classList.remove('hidden');
+        } else {
+          playerBar.classList.add('hidden');
+        }
+      }
+
+      if (viewId === 'view-welcome') renderWelcomeScreen();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // ==========================================================
+    // PAPARAN 1: PENDAFTARAN NAMA PESERTA
+    // ==========================================================
+    function renderWelcomeScreen() {
+      const wrap = document.getElementById('recent-students-wrap');
+      const list = document.getElementById('recent-students-list');
+      if (!wrap || !list) return;
+
+      const students = Object.values(appState.students || {})
+        .sort((a, b) => (b.lastActiveAt || b.createdAt || 0) - (a.lastActiveAt || a.createdAt || 0))
+        .slice(0, 6);
+
+      if (students.length === 0) {
+        wrap.classList.add('hidden');
+        list.innerHTML = '';
+        return;
+      }
+
+      wrap.classList.remove('hidden');
+      list.innerHTML = '';
+      students.forEach((st) => {
+        const p = getStudentProgress(st);
+        const chip = document.createElement('button');
+        chip.type = 'button';
+        chip.className = 'student-chip px-3 py-1.5 rounded-xl text-xs font-bold text-slate-100 flex items-center gap-1.5 max-w-full';
+        chip.innerHTML = `<span class="truncate max-w-[160px]">${escapeHtml(st.displayName)}</span><span class="text-amber-300 flex-shrink-0">${p.completedCount}/12</span>`;
+        chip.addEventListener('click', () => {
+          document.getElementById('student-name-input').value = st.displayName;
+          handleStartFromWelcome();
+        });
+        list.appendChild(chip);
+      });
+    }
+
+    function handleStartFromWelcome() {
+      const input = document.getElementById('student-name-input');
+      const rawName = (input.value || '').trim().replace(/\s+/g, ' ');
+      if (!rawName) {
+        showToast('Sila masukkan nama peserta terlebih dahulu.', 'warn');
+        input.focus();
+        input.classList.add('border-rose-400');
+        setTimeout(() => input.classList.remove('border-rose-400'), 1400);
+        return;
+      }
+
+      const key = rawName.toUpperCase();
+      if (!appState.students[key]) {
+        appState.students[key] = {
+          displayName: rawName,
+          completedMissions: {},
+          createdAt: Date.now(),
+          lastActiveAt: Date.now()
+        };
+      } else {
+        appState.students[key].displayName = rawName;
+        appState.students[key].lastActiveAt = Date.now();
+      }
+      appState.currentStudentKey = key;
+      saveState();
+
+      renderMissionsScreen();
+      showView('view-missions');
+      showToast(`Selamat datang, ${rawName}!`, 'success');
+    }
+
+    // ==========================================================
+    // PAPARAN 2: SENARAI 12 MISI SIFIR
+    // ==========================================================
+    function renderMissionsScreen() {
+      const student = getActiveStudent();
+      if (!student) {
+        showView('view-welcome');
+        return;
+      }
+
+      document.getElementById('active-student-name').textContent = student.displayName;
+      const progress = getStudentProgress(student);
+      const nextSifir = getNextIncompleteSifir(student, 0);
+
+      document.getElementById('missions-progress-text').textContent = `${progress.completedCount} / 12 misi selesai`;
+      document.getElementById('missions-stars-text').textContent = `★ ${progress.totalStars} / 144`;
+      document.getElementById('missions-progress-bar').style.width = `${Math.round((progress.completedCount / 12) * 100)}%`;
+
+      // Kemas kini label butang sambung misi & urutan soalan
+      const continueBtn = document.getElementById('continue-mission-btn');
+      if (progress.allDone) {
+        continueBtn.innerHTML = '🏆 Lihat Sijil Pencapaian';
+        continueBtn.dataset.action = 'cert';
+      } else {
+        const label = progress.completedCount === 0 ? `▶ Mula Sifir ${nextSifir}` : `▶ Sambung Sifir ${nextSifir}`;
+        continueBtn.innerHTML = label;
+        continueBtn.dataset.action = 'mission';
+        continueBtn.dataset.targetSifir = String(nextSifir);
+      }
+
+      const orderToggleBtn = document.getElementById('order-toggle-btn');
+      orderToggleBtn.textContent = appState.questionOrder === 'sequential' ? 'Soalan: Tersusun' : 'Soalan: Rawak';
+
+      document.querySelectorAll('.mission-filter-btn').forEach((btn) => {
+        btn.classList.toggle('active-filter', btn.dataset.filter === missionFilter);
+      });
+
+      const helperText = document.getElementById('missions-helper-text');
+      const certBtn = document.getElementById('generate-cert-btn');
+
+      if (progress.allDone) {
+        helperText.textContent = 'Tahniah! Semua 12 misi telah selesai. Tekan butang di bawah untuk menjana sijil anda.';
+        helperText.className = 'text-sm text-emerald-300 font-semibold mb-4';
+        certBtn.className = 'btn-cert-ready w-full py-3.5 px-5 rounded-2xl text-base transition flex items-center justify-center gap-2 min-h-[50px]';
+        certBtn.innerHTML = '🏆 Jana Sijil Pencapaian';
+      } else {
+        helperText.textContent = `Baki ${12 - progress.completedCount} misi lagi (Sifir 1 hingga Sifir 12) untuk membuka butang Jana Sijil.`;
+        helperText.className = 'text-sm text-slate-300 mb-4';
+        certBtn.className = 'w-full py-3 px-5 rounded-2xl font-bold text-sm transition flex items-center justify-center gap-2 min-h-[46px] bg-slate-900/75 border border-slate-600/60 text-slate-400 hover:border-slate-500';
+        certBtn.innerHTML = `🔒 Jana Sijil (${progress.completedCount} / 12 misi selesai)`;
+      }
+
+      const grid = document.getElementById('missions-grid');
+      const emptyMsg = document.getElementById('missions-empty-msg');
+      grid.innerHTML = '';
+      let visibleCount = 0;
+
+      for (let sifir = 1; sifir <= 12; sifir++) {
+        const done = student.completedMissions && student.completedMissions[String(sifir)];
+        if (missionFilter === 'pending' && done) continue;
+        if (missionFilter === 'done' && !done) continue;
+        visibleCount += 1;
+
+        const tone = TONES[(sifir - 1) % TONES.length];
+        const isRecommended = !progress.allDone && sifir === nextSifir;
+        const tile = document.createElement('button');
+        tile.type = 'button';
+        tile.className = `mission-tile ${tone} ${done ? 'completed' : ''} ${isRecommended ? 'recommended-tile' : ''} py-5 sm:py-6 px-2 flex flex-col items-center justify-center min-h-[118px] sm:min-h-[130px]`;
+        tile.setAttribute('aria-label', `Misi Sifir ${sifir}${done ? `, selesai, ${done.bestStars} bintang` : ''}`);
+        tile.innerHTML = `
+          ${isRecommended ? `<span class="next-badge-pulse absolute -top-2.5 left-1/2 px-2.5 py-0.5 rounded-full bg-amber-300 text-slate-950 text-[9px] font-black tracking-wider uppercase shadow whitespace-nowrap">${progress.completedCount === 0 ? 'MULA' : 'SETERUS'}</span>` : ''}
+          <span class="text-3xl sm:text-4xl font-black text-white leading-none mb-1.5">${sifir}</span>
+          <span class="text-[11px] sm:text-xs font-bold leading-tight text-center ${done ? 'text-emerald-300' : 'text-slate-200'}">
+            ${done ? `✓ Sifir ${sifir}` : `Sifir ${sifir}`}
+          </span>
+          ${done ? `<span class="mt-1 text-[10px] font-extrabold text-amber-300">★ ${done.bestStars}/12</span>` : `<span class="mt-1 text-[10px] font-semibold text-slate-400">12 soalan</span>`}
+        `;
+        tile.addEventListener('click', () => startMission(sifir));
+        grid.appendChild(tile);
+      }
+
+      if (visibleCount === 0) {
+        emptyMsg.textContent = missionFilter === 'done'
+          ? 'Belum ada misi yang diselesaikan lagi. Pilih tab Semua atau tekan Mula!'
+          : 'Hebat! Tiada misi yang belum selesai — kesemua 12 misi telah lengkap!';
+        emptyMsg.classList.remove('hidden');
+      } else {
+        emptyMsg.classList.add('hidden');
+      }
+    }
+
+    // ==========================================================
+    // PAPARAN 3: LOGIK PERMAINAN & 3 GERBANG JAWAPAN
+    // ==========================================================
+    function generateDistractors(sifir, multiplier, correct) {
+      const near = [];
+      const far = [];
+      for (let m = 1; m <= 12; m++) {
+        const val = sifir * m;
+        if (val !== correct && val > 0) {
+          if (Math.abs(m - multiplier) <= 3) near.push(val);
+          else far.push(val);
+        }
+      }
+      const candidates = [...shuffleArray(near), ...shuffleArray(far)];
+      if (candidates.length < 2) {
+        [correct + 2, correct + 4, correct - 1].forEach((v) => {
+          if (v > 0 && v !== correct && !candidates.includes(v)) candidates.push(v);
+        });
+      }
+      return candidates.slice(0, 2);
+    }
+
+    function startMission(sifir) {
+      const student = getActiveStudent();
+      if (!student) {
+        showView('view-welcome');
+        return;
+      }
+
+      const baseMultipliers = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12];
+      const multipliers = appState.questionOrder === 'sequential'
+        ? baseMultipliers
+        : shuffleArray(baseMultipliers);
+
+      const questions = multipliers.map((m) => {
+        const answer = sifir * m;
+        const distractors = generateDistractors(sifir, m, answer);
+        const options = shuffleArray([answer, ...distractors]);
+        return {
+          a: sifir,
+          b: m,
+          answer,
+          options,
+          correctIndex: options.indexOf(answer),
+          firstAttempt: true,
+          resolved: false
+        };
+      });
+
+      currentGame = {
+        sifir,
+        mode: appState.questionOrder,
+        questions,
+        index: 0,
+        stars: 0,
+        startTime: Date.now(),
+        locked: false,
+        dotStatus: Array(12).fill('pending'),
+        missedQuestions: []
+      };
+
+      student.lastActiveAt = Date.now();
+      appState.analytics.missionsStarted = (appState.analytics.missionsStarted || 0) + 1;
+      const sfStat = appState.analytics.perSifir[String(sifir)];
+      if (sfStat) sfStat.starts = (sfStat.starts || 0) + 1;
+      saveState();
+
+      renderCurrentQuestion();
+      showView('view-game');
+    }
+
+    function renderGameDots() {
+      const bar = document.getElementById('game-dots-bar');
+      if (!bar || !currentGame) return;
+      bar.innerHTML = '';
+      for (let i = 0; i < 12; i++) {
+        const dot = document.createElement('span');
+        const st = currentGame.dotStatus[i];
+        let cls = 'q-dot';
+        if (st === 'first') cls += ' is-first';
+        else if (st === 'retry') cls += ' is-retry';
+        else if (i === currentGame.index) cls += ' is-current';
+        dot.className = cls;
+        bar.appendChild(dot);
+      }
+    }
+
+    function renderCurrentQuestion() {
+      if (!currentGame) return;
+      const q = currentGame.questions[currentGame.index];
+      currentGame.locked = false;
+
+      document.getElementById('game-mission-label').textContent = `Misi Sifir ${currentGame.sifir}`;
+      document.getElementById('game-mode-badge').textContent = currentGame.mode === 'sequential' ? 'Tersusun' : 'Rawak';
+      document.getElementById('game-question-counter').textContent = `Soalan ${currentGame.index + 1} / 12`;
+      document.getElementById('game-star-counter').textContent = `★ ${currentGame.stars}`;
+      document.getElementById('game-progress-bar').style.width = `${Math.round((currentGame.index / 12) * 100)}%`;
+      document.getElementById('game-equation').textContent = `${q.a} × ${q.b} = ?`;
+
+      const attemptBadge = document.getElementById('game-attempt-badge');
+      attemptBadge.textContent = 'Cubaan Pertama (+1 ★)';
+      attemptBadge.className = 'inline-block text-[11px] font-bold px-3 py-1 rounded-full bg-emerald-500/15 border border-emerald-400/35 text-emerald-200';
+
+      const hintBox = document.getElementById('game-hint-box');
+      hintBox.classList.add('hidden');
+      hintBox.textContent = getMathHint(q.a, q.b);
+
+      renderGameDots();
+
+      const feedback = document.getElementById('game-feedback');
+      feedback.textContent = '';
+      feedback.className = 'text-sm sm:text-base font-extrabold text-white drop-shadow px-2 min-h-[24px]';
+
+      const nextBtn = document.getElementById('next-question-btn');
+      nextBtn.classList.add('hidden');
+      nextBtn.textContent = currentGame.index === 11 ? 'Tamatkan misi' : 'Soalan seterusnya';
+
+      // Kembalikan robot ke tengah
+      const robot = document.getElementById('robot-actor');
+      const robotAnim = document.getElementById('robot-anim-box');
+      robot.style.left = '50%';
+      robotAnim.className = 'robot-bob';
+
+      // Kemas kini 3 gerbang jawapan
+      const gateButtons = document.querySelectorAll('#gates-container .answer-gate');
+      gateButtons.forEach((btn, idx) => {
+        btn.disabled = false;
+        btn.className = `answer-gate ${TONES[idx]} py-5 sm:py-6 px-2 flex flex-col items-center justify-center min-h-[118px] sm:min-h-[132px]`;
+        btn.querySelector('.gate-value').textContent = q.options[idx];
+      });
+    }
+
+    function handleGateChoice(gateIdx) {
+      if (!currentGame || currentGame.locked) return;
+      const q = currentGame.questions[currentGame.index];
+      if (!q || q.resolved) return;
+
+      const gateButtons = document.querySelectorAll('#gates-container .answer-gate');
+      const chosenBtn = gateButtons[gateIdx];
+      if (!chosenBtn || chosenBtn.disabled) return;
+
+      // Gerakkan robot ke bawah gerbang yang dipilih
+      const positions = ['16.66%', '50%', '83.33%'];
+      document.getElementById('robot-actor').style.left = positions[gateIdx] || '50%';
+      const robotAnim = document.getElementById('robot-anim-box');
+      const feedback = document.getElementById('game-feedback');
+
+      if (gateIdx === q.correctIndex) {
+        q.resolved = true;
+        currentGame.locked = true;
+        chosenBtn.classList.add('gate-correct');
+        gateButtons.forEach((btn) => { btn.disabled = true; });
+
+        // Rekod statistik soalan
+        appState.analytics.totalQuestions = (appState.analytics.totalQuestions || 0) + 1;
+        const sfStat = appState.analytics.perSifir[String(currentGame.sifir)];
+        if (sfStat) sfStat.questions = (sfStat.questions || 0) + 1;
+
+        if (q.firstAttempt) {
+          currentGame.stars += 1;
+          currentGame.dotStatus[currentGame.index] = 'first';
+          appState.analytics.totalFirstTryCorrect = (appState.analytics.totalFirstTryCorrect || 0) + 1;
+          if (sfStat) sfStat.correctFirstTry = (sfStat.correctFirstTry || 0) + 1;
+          feedback.textContent = 'Tepat! Satu bintang untuk kamu.';
+          feedback.className = 'text-sm sm:text-base font-extrabold text-emerald-300 drop-shadow px-2 min-h-[24px]';
+          launchConfetti(14);
+        } else {
+          currentGame.dotStatus[currentGame.index] = 'retry';
+          feedback.textContent = `Bagus! Jawapan tepat ialah ${q.answer}.`;
+          feedback.className = 'text-sm sm:text-base font-extrabold text-cyan-200 drop-shadow px-2 min-h-[24px]';
+        }
+        saveState();
+        renderGameDots();
+
+        document.getElementById('game-star-counter').textContent = `★ ${currentGame.stars}`;
+        document.getElementById('game-progress-bar').style.width = `${Math.round(((currentGame.index + 1) / 12) * 100)}%`;
+
+        robotAnim.className = 'robot-celebrate';
+        document.getElementById('next-question-btn').classList.remove('hidden');
+      } else {
+        if (q.firstAttempt) {
+          currentGame.missedQuestions.push(`${q.a} × ${q.b} = ${q.answer}`);
+        }
+        q.firstAttempt = false;
+        chosenBtn.classList.add('gate-wrong');
+        chosenBtn.disabled = true;
+
+        const attemptBadge = document.getElementById('game-attempt-badge');
+        attemptBadge.textContent = 'Cubaan Semula — teruskan usaha!';
+        attemptBadge.className = 'inline-block text-[11px] font-bold px-3 py-1 rounded-full bg-amber-500/15 border border-amber-400/40 text-amber-200';
+
+        robotAnim.className = 'robot-oops';
+        setTimeout(() => {
+          if (!q.resolved) robotAnim.className = 'robot-bob';
+        }, 480);
+
+        feedback.textContent = `Belum tepat! ${q.a} × ${q.b} bukan ${q.options[gateIdx]}. Cuba gerbang lain atau tekan Tip.`;
+        feedback.className = 'text-sm sm:text-base font-extrabold text-rose-300 drop-shadow px-2 min-h-[24px]';
+      }
+    }
+
+    function handleNextQuestion() {
+      if (!currentGame) return;
+      if (currentGame.index < 11) {
+        currentGame.index += 1;
+        renderCurrentQuestion();
+      } else {
+        finishCurrentMission();
+      }
+    }
+
+    function finishCurrentMission() {
+      if (!currentGame) return;
+      const student = getActiveStudent();
+      const sifir = currentGame.sifir;
+      const durationSec = Math.max(1, Math.round((Date.now() - currentGame.startTime) / 1000));
+      const accuracy = Math.round((currentGame.stars / 12) * 100);
+
+      // Rekod statistik selesai misi
+      appState.analytics.missionsCompleted = (appState.analytics.missionsCompleted || 0) + 1;
+      appState.analytics.totalCompletedTimeSec = (appState.analytics.totalCompletedTimeSec || 0) + durationSec;
+      const sfStat = appState.analytics.perSifir[String(sifir)];
+      if (sfStat) {
+        sfStat.completes = (sfStat.completes || 0) + 1;
+        sfStat.totalTimeSec = (sfStat.totalTimeSec || 0) + durationSec;
+      }
+
+      // Simpan rekod terbaik peserta
+      if (student) {
+        const key = String(sifir);
+        student.lastActiveAt = Date.now();
+        const prev = student.completedMissions[key];
+        if (!prev) {
+          student.completedMissions[key] = {
+            bestStars: currentGame.stars,
+            bestAccuracy: accuracy,
+            bestTime: durationSec,
+            attempts: 1
+          };
+        } else {
+          student.completedMissions[key] = {
+            bestStars: Math.max(prev.bestStars, currentGame.stars),
+            bestAccuracy: Math.max(prev.bestAccuracy, accuracy),
+            bestTime: Math.min(prev.bestTime, durationSec),
+            attempts: (prev.attempts || 1) + 1
+          };
+        }
+      }
+      saveState();
+
+      // Papar skrin tamat misi (tanpa butang Ulang Sifir / Ulang Misi)
+      const progress = getStudentProgress(student);
+      if (progress.allDone && student) ensureCertSerial(student);
+
+      document.getElementById('complete-title').textContent = `Misi Sifir ${sifir} Selesai!`;
+      if (progress.allDone) {
+        document.getElementById('complete-subtitle').textContent = 'Luar biasa! Anda telah menakluki semua 12 misi sifir!';
+      } else if (currentGame.stars === 12) {
+        document.getElementById('complete-subtitle').textContent = `Sempurna 12/12! Teruskan ke misi seterusnya (${progress.completedCount}/12 selesai).`;
+      } else if (currentGame.stars >= 9) {
+        document.getElementById('complete-subtitle').textContent = `Cemerlang! Anda telah melengkapkan ${progress.completedCount} daripada 12 misi sifir.`;
+      } else {
+        document.getElementById('complete-subtitle').textContent = `Tahniah berjaya tamat! Semak nota di bawah untuk lebih mantap (${progress.completedCount}/12 selesai).`;
+      }
+
+      document.getElementById('complete-stars').textContent = `★ ${currentGame.stars}/12`;
+      document.getElementById('complete-accuracy').textContent = `${accuracy}%`;
+      document.getElementById('complete-time').textContent = formatDurationShort(durationSec);
+
+      // Papar nota semakan jika ada soalan tidak tepat pada cubaan pertama
+      const reviewBox = document.getElementById('complete-review-box');
+      const reviewList = document.getElementById('complete-review-list');
+      if (currentGame.missedQuestions && currentGame.missedQuestions.length > 0) {
+        reviewList.innerHTML = '';
+        currentGame.missedQuestions.forEach((fact) => {
+          const badge = document.createElement('span');
+          badge.className = 'px-3 py-1 rounded-xl text-xs font-extrabold bg-slate-900 border border-cyan-400/40 text-cyan-200';
+          badge.textContent = fact;
+          reviewList.appendChild(badge);
+        });
+        reviewBox.classList.remove('hidden');
+      } else {
+        reviewBox.classList.add('hidden');
+      }
+
+      document.getElementById('complete-cert-banner').classList.toggle('hidden', !progress.allDone);
+
+      const nextIncomplete = getNextIncompleteSifir(student, sifir);
+      const nextMissionBtn = document.getElementById('complete-next-btn');
+      if (nextIncomplete !== null) {
+        nextMissionBtn.classList.remove('hidden');
+        nextMissionBtn.textContent = `Sifir ${nextIncomplete} →`;
+        nextMissionBtn.dataset.nextSifir = String(nextIncomplete);
+      } else {
+        nextMissionBtn.classList.add('hidden');
+      }
+
+      launchConfetti(progress.allDone ? 55 : 32);
+      showView('view-mission-complete');
+    }
+
+    // ==========================================================
+    // PAPARAN 4: SIJIL PENCAPAIAN & MUAT TURUN PNG
+    // ==========================================================
+    function renderCertificate() {
+      const student = getActiveStudent();
+      const progress = getStudentProgress(student);
+      if (!student || !progress.allDone) {
+        showToast('Sila selesaikan semua 12 misi sifir terlebih dahulu.', 'warn');
+        renderMissionsScreen();
+        showView('view-missions');
+        return;
+      }
+
+      syncTeacherPhotoEverywhere();
+      const serial = ensureCertSerial(student);
+
+      document.getElementById('cert-student-name').textContent = student.displayName.toUpperCase();
+      document.getElementById('cert-stats-line').textContent = `Bintang: ${progress.totalStars} / 144 · Ketepatan: ${progress.avgAccuracy}%`;
+      document.getElementById('cert-date').textContent = formatMalayDate(new Date());
+      document.getElementById('cert-serial').textContent = `No. Sijil: ${serial}`;
+      showView('view-certificate');
+    }
+
+    function wrapCanvasText(ctx, text, x, y, maxWidth, lineHeight) {
+      const words = text.split(' ');
+      let line = '';
+      let currentY = y;
+      for (let i = 0; i < words.length; i++) {
+        const testLine = line ? `${line} ${words[i]}` : words[i];
+        if (ctx.measureText(testLine).width > maxWidth && line) {
+          ctx.fillText(line, x, currentY);
+          line = words[i];
+          currentY += lineHeight;
+        } else {
+          line = testLine;
+        }
+      }
+      if (line) ctx.fillText(line, x, currentY);
+      return currentY;
+    }
+
+    function renderCertificateCanvasBase(ctx, W, H, student, progress) {
+      const cx = W / 2;
+
+      // Latar kertas krim elegan
+      const bg = ctx.createLinearGradient(0, 0, W, H);
+      bg.addColorStop(0, '#fffdf7');
+      bg.addColorStop(1, '#fbf3df');
+      ctx.fillStyle = bg;
+      ctx.fillRect(0, 0, W, H);
+
+      // Bingkai emas berganda
+      ctx.strokeStyle = '#c5a147';
+      ctx.lineWidth = 10;
+      ctx.strokeRect(46, 46, W - 92, H - 92);
+
+      ctx.strokeStyle = '#d4b86a';
+      ctx.lineWidth = 3;
+      ctx.strokeRect(66, 66, W - 132, H - 132);
+
+      // Lingkaran emas bagi logo
+      const ringGrad = ctx.createLinearGradient(cx - 120, 140, cx + 120, 380);
+      ringGrad.addColorStop(0, '#facc15');
+      ringGrad.addColorStop(0.5, '#f59e0b');
+      ringGrad.addColorStop(1, '#2dd4bf');
+      ctx.fillStyle = ringGrad;
+      ctx.beginPath();
+      ctx.arc(cx, 270, 128, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath();
+      ctx.arc(cx, 270, 118, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Teks Sijil
+      ctx.textAlign = 'center';
+      ctx.fillStyle = '#0f213d';
+      ctx.font = 'bold 84px Georgia, "Times New Roman", serif';
+      ctx.fillText('Sijil Pencapaian', cx, 505);
+
+      ctx.fillStyle = '#334155';
+      ctx.font = '32px Inter, Arial, sans-serif';
+      ctx.fillText('Dengan sukacitanya diberikan kepada', cx, 585);
+
+      // Nama peserta (berbalut kemas jika panjang)
+      ctx.fillStyle = '#7a5713';
+      const displayName = student.displayName.toUpperCase();
+      ctx.font = displayName.length > 28
+        ? 'bold 48px Georgia, "Times New Roman", serif'
+        : 'bold 58px Georgia, "Times New Roman", serif';
+      const lastLineY = wrapCanvasText(ctx, displayName, cx, 690, W - 220, 68);
+
+      const blockStart = Math.max(835, lastLineY + 95);
+      ctx.fillStyle = '#334155';
+      ctx.font = '32px Inter, Arial, sans-serif';
+      ctx.fillText('atas kejayaan menyelesaikan kesemua 12 misi sifir dalam', cx, blockStart);
+
+      ctx.fillStyle = '#0f213d';
+      ctx.font = '900 50px Inter, Arial, sans-serif';
+      ctx.fillText(APP_TITLE, cx, blockStart + 82);
+
+      ctx.fillStyle = '#334155';
+      ctx.font = '600 30px Inter, Arial, sans-serif';
+      ctx.fillText('Sifir 1 hingga 12 · 144 soalan', cx, blockStart + 148);
+
+      // Lencana bintang & ketepatan
+      const pillY = blockStart + 190;
+      ctx.fillStyle = 'rgba(254, 243, 199, 0.9)';
+      ctx.strokeStyle = 'rgba(217, 119, 6, 0.45)';
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.roundRect(cx - 270, pillY, 540, 58, 29);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = '#7a5713';
+      ctx.font = 'bold 26px Inter, Arial, sans-serif';
+      ctx.fillText(`Bintang: ${progress.totalStars} / 144 · Ketepatan: ${progress.avgAccuracy}%`, cx, pillY + 38);
+
+      ctx.fillStyle = '#334155';
+      ctx.font = '30px Inter, Arial, sans-serif';
+      ctx.fillText(formatMalayDate(new Date()), cx, 1270);
+
+      ctx.fillStyle = '#64748b';
+      ctx.font = 'bold 20px Inter, Arial, sans-serif';
+      ctx.fillText(`NO. SIJIL: ${ensureCertSerial(student)}`, cx, 1314);
+
+      // Garisan & Nama Guru Rasmi
+      ctx.strokeStyle = '#c5a147';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(cx - 210, 1365);
+      ctx.lineTo(cx + 210, 1365);
+      ctx.stroke();
+
+      ctx.fillStyle = '#64748b';
+      ctx.font = 'bold 20px Inter, Arial, sans-serif';
+      ctx.fillText('DISAHKAN OLEH', cx, 1400);
+
+      ctx.fillStyle = '#0f213d';
+      ctx.font = 'bold 36px Inter, Arial, sans-serif';
+      ctx.fillText(TEACHER_NAME, cx, 1448);
+    }
+
+    function triggerCanvasPngDownload(canvas, student) {
+      const safeName = student.displayName.replace(/[^a-zA-Z0-9]+/g, '_').replace(/^_|_$/g, '') || 'Peserta';
+      const dataUrl = canvas.toDataURL('image/png');
+      const link = document.createElement('a');
+      link.download = `Sijil_Cabaran_Wira_Sifir_${safeName}.png`;
+      link.href = dataUrl;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+    }
+
+    function downloadCertificatePNG() {
+      const student = getActiveStudent();
+      const progress = getStudentProgress(student);
+      if (!student || !progress.allDone) {
+        showToast('Selesaikan semua 12 misi sifir dahulu.', 'warn');
+        return;
+      }
+
+      const W = 1200;
+      const H = 1600;
+      const cx = W / 2;
+
+      const buildFallbackPng = (notifyOffline) => {
+        try {
+          const cleanCanvas = document.createElement('canvas');
+          cleanCanvas.width = W;
+          cleanCanvas.height = H;
+          const cleanCtx = cleanCanvas.getContext('2d');
+          renderCertificateCanvasBase(cleanCtx, W, H, student, progress);
+          drawFallbackLogoOnCanvas(cleanCtx, cx, 270, 114);
+          triggerCanvasPngDownload(cleanCanvas, student);
+          showToast(
+            notifyOffline
+              ? 'Sijil PNG dimuat turun dengan logo ilustrasi. Untuk logo fail asal, gunakan Cetak / PDF atau muat naik logo melalui lencana atas.'
+              : 'Sijil PNG berjaya dimuat turun!',
+            'success'
+          );
+        } catch (err) {
+          console.error(err);
+          showToast('Tidak dapat memuat turun PNG. Sila guna butang Cetak / PDF.', 'error');
+        }
+      };
+
+      const certImg = document.getElementById('cert-teacher-img');
+      const useLoadedImg = certImg && !certImg.classList.contains('hidden') && certImg.complete && certImg.naturalWidth > 0;
+
+      if (!useLoadedImg) {
+        buildFallbackPng(false);
+        return;
+      }
+
+      try {
+        const canvas = document.createElement('canvas');
+        canvas.width = W;
+        canvas.height = H;
+        const ctx = canvas.getContext('2d');
+        renderCertificateCanvasBase(ctx, W, H, student, progress);
+
+        // Lukis logo mengikut nisbah asal (contain) tanpa memotong atau mengherotkan gambar
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(cx, 270, 114, 0, Math.PI * 2);
+        ctx.clip();
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(cx - 116, 270 - 116, 232, 232);
+        const box = 224;
+        const ratio = Math.min(box / certImg.naturalWidth, box / certImg.naturalHeight);
+        const dw = certImg.naturalWidth * ratio;
+        const dh = certImg.naturalHeight * ratio;
+        ctx.drawImage(certImg, cx - dw / 2, 270 - dh / 2, dw, dh);
+        ctx.restore();
+
+        triggerCanvasPngDownload(canvas, student);
+        showToast('Sijil PNG berjaya dimuat turun!', 'success');
+      } catch (err) {
+        // Sekatan CORS pada fail tempatan (file://) — jatuh balik dengan kemas ke logo vektor
+        console.warn('Kanvas disekat CORS, menggunakan logo vektor:', err);
+        buildFallbackPng(true);
+      }
+    }
+
+    // ==========================================================
+    // PAPARAN 5: DASHBOARD PENGGUNAAN & EKSPORT CSV
+    // ==========================================================
+    function renderDashboard() {
+      const a = appState.analytics;
+      const studentList = Object.values(appState.students || {});
+      const uniquePlayers = studentList.length;
+      const overallAcc = a.totalQuestions > 0
+        ? Math.round((a.totalFirstTryCorrect / a.totalQuestions) * 100)
+        : 0;
+      const totalMins = Math.round((a.totalCompletedTimeSec || 0) / 60);
+
+      document.getElementById('dash-unique-players').textContent = String(uniquePlayers);
+      document.getElementById('dash-visits').textContent = String(a.visits || 0);
+      document.getElementById('dash-started').textContent = String(a.missionsStarted || 0);
+      document.getElementById('dash-completed').textContent = String(a.missionsCompleted || 0);
+      document.getElementById('dash-accuracy').textContent = `${overallAcc}%`;
+      document.getElementById('dash-playtime').textContent = `${totalMins} min`;
+
+      // Jadual Sifir 1 hingga 12
+      const tbody = document.getElementById('dash-sifir-tbody');
+      tbody.innerHTML = '';
+      for (let s = 1; s <= 12; s++) {
+        const rs = a.perSifir[String(s)] || { starts: 0, completes: 0, questions: 0, correctFirstTry: 0, totalTimeSec: 0 };
+        const accNum = rs.questions > 0 ? Math.round((rs.correctFirstTry / rs.questions) * 100) : null;
+        const accStr = accNum !== null ? `${accNum}%` : '-';
+        const avgTimeStr = rs.completes > 0 ? `${Math.round(rs.totalTimeSec / rs.completes)} s` : '-';
+
+        let statusHtml = '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-800 text-slate-400">Belum</span>';
+        if (rs.completes > 0) {
+          statusHtml = accNum !== null && accNum >= 85
+            ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-400/35">Cemerlang</span>'
+            : '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-cyan-500/20 text-cyan-200 border border-cyan-400/35">Tamat</span>';
+        } else if (rs.starts > 0) {
+          statusHtml = '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-500/20 text-amber-200 border border-amber-400/35">Aktif</span>';
+        }
+
+        const tr = document.createElement('tr');
+        tr.className = 'hover:bg-slate-800/40 transition';
+        tr.innerHTML = `
+          <td class="py-3 pr-2 font-extrabold text-white whitespace-nowrap">Sifir ${s}</td>
+          <td class="py-3 px-1.5 text-center">${rs.starts || 0}</td>
+          <td class="py-3 px-1.5 text-center">${rs.completes || 0}</td>
+          <td class="py-3 px-2 text-center">
+            <div class="font-semibold ${accNum !== null ? 'text-cyan-300' : 'text-slate-500'}">${accStr}</div>
+            ${accNum !== null ? `<div class="mt-1 h-1 w-12 mx-auto rounded-full bg-slate-800 overflow-hidden"><div class="h-full bg-gradient-to-r from-cyan-400 to-emerald-400" style="width:${accNum}%"></div></div>` : ''}
+          </td>
+          <td class="py-3 px-1.5 text-right whitespace-nowrap text-slate-300">${avgTimeStr}</td>
+          <td class="py-3 pl-2 text-right whitespace-nowrap">${statusHtml}</td>
+        `;
+        tbody.appendChild(tr);
+      }
+
+      // Senarai peserta dengan carian & susunan sistematik
+      const searchInput = document.getElementById('dash-search-input');
+      const query = searchInput ? (searchInput.value || '').trim().toLowerCase() : '';
+      const filteredStudents = studentList
+        .filter((st) => !query || st.displayName.toLowerCase().includes(query))
+        .sort((x, y) => {
+          const px = getStudentProgress(x);
+          const py = getStudentProgress(y);
+          if (py.completedCount !== px.completedCount) return py.completedCount - px.completedCount;
+          if (py.totalStars !== px.totalStars) return py.totalStars - px.totalStars;
+          return (y.lastActiveAt || y.createdAt || 0) - (x.lastActiveAt || x.createdAt || 0);
+        });
+
+      const listEl = document.getElementById('dash-students-list');
+      listEl.innerHTML = '';
+      if (filteredStudents.length === 0) {
+        listEl.innerHTML = query
+          ? '<p class="text-slate-400 italic text-sm">Tiada peserta sepadan dengan carian.</p>'
+          : '<p class="text-slate-400 italic text-sm">Belum ada rekod peserta pada pelayar ini.</p>';
+      } else {
+        filteredStudents.forEach((st) => {
+          const p = getStudentProgress(st);
+          const item = document.createElement('div');
+          item.className = 'flex items-center justify-between gap-3 rounded-2xl bg-slate-900/70 border border-slate-700/60 px-4 py-3';
+          item.innerHTML = `
+            <div class="min-w-0">
+              <div class="font-bold text-white truncate">${escapeHtml(st.displayName)}</div>
+              <div class="text-xs text-slate-400">
+                Ketepatan: ${p.avgAccuracy}% · ★ ${p.totalStars}/144${st.certSerial ? ` · ${escapeHtml(st.certSerial)}` : ''}
+              </div>
+            </div>
+            <span class="flex-shrink-0 px-3 py-1 rounded-full text-xs font-extrabold ${p.allDone ? 'bg-amber-400/20 text-amber-300 border border-amber-400/40' : 'bg-cyan-400/15 text-cyan-200 border border-cyan-400/30'}">
+              ${p.completedCount}/12 ${p.allDone ? '✓' : ''}
+            </span>
+          `;
+          listEl.appendChild(item);
+        });
+      }
+    }
+
+    function exportDashboardCSV() {
+      const a = appState.analytics;
+      const csvCell = (val) => `"${String(val ?? '').replace(/"/g, '""')}"`;
+      const rows = [
+        ['LAPORAN CABARAN WIRA SIFIR', TEACHER_NAME],
+        ['Tarikh Eksport', formatMalayDate(new Date())],
+        [],
+        ['RINGKASAN SIFIR 1-12'],
+        ['Sifir', 'Mula', 'Tamat', 'Ketepatan (%)', 'Purata Masa (s)']
+      ];
+      for (let s = 1; s <= 12; s++) {
+        const rs = a.perSifir[String(s)] || { starts: 0, completes: 0, questions: 0, correctFirstTry: 0, totalTimeSec: 0 };
+        const acc = rs.questions > 0 ? Math.round((rs.correctFirstTry / rs.questions) * 100) : 0;
+        const avg = rs.completes > 0 ? Math.round(rs.totalTimeSec / rs.completes) : 0;
+        rows.push([`Sifir ${s}`, rs.starts || 0, rs.completes || 0, rs.questions > 0 ? acc : '-', rs.completes > 0 ? avg : '-']);
+      }
+      rows.push([]);
+      rows.push(['REKOD PESERTA']);
+      rows.push(['Nama Peserta', 'Misi Selesai', 'Jumlah Bintang', 'Ketepatan Purata (%)', 'No. Sijil']);
+      Object.values(appState.students || {}).forEach((st) => {
+        const p = getStudentProgress(st);
+        rows.push([st.displayName, `${p.completedCount}/12`, `${p.totalStars}/144`, p.avgAccuracy, st.certSerial || '-']);
+      });
+
+      const csvContent = '\uFEFF' + rows.map((r) => r.map(csvCell).join(',')).join('\r\n');
+      try {
+        const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = 'Rekod_Cabaran_Wira_Sifir.csv';
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        showToast('Fail CSV berjaya dieksport!', 'success');
+      } catch (err) {
+        console.error(err);
+        showToast('Gagal mengeksport CSV pada pelayar ini.', 'error');
+      }
+    }
+
+    // ==========================================================
+    // ANIMASI BINTANG GALAKSI (KANVAS RESPONSIF)
+    // ==========================================================
+    function startStarfield() {
+      const canvas = document.getElementById('starfield-canvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      let stars = [];
+      let width = 0;
+      let height = 0;
+
+      function resize() {
+        width = window.innerWidth;
+        height = window.innerHeight;
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        canvas.width = width * dpr;
+        canvas.height = height * dpr;
+        canvas.style.width = `${width}px`;
+        canvas.style.height = `${height}px`;
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        const targetCount = Math.min(90, Math.max(42, Math.round((width * height) / 14000)));
+        stars = Array.from({ length: targetCount }, () => ({
+          x: Math.random() * width,
+          y: Math.random() * height,
+          r: 0.7 + Math.random() * 1.9,
+          alpha: 0.25 + Math.random() * 0.65,
+          speed: 0.008 + Math.random() * 0.02,
+          phase: Math.random() * Math.PI * 2,
+          driftY: 0.04 + Math.random() * 0.1
+        }));
+      }
+
+      function animate(ts) {
+        ctx.clearRect(0, 0, width, height);
+        const t = ts * 0.001;
+        for (let i = 0; i < stars.length; i++) {
+          const st = stars[i];
+          st.y -= st.driftY;
+          if (st.y < -4) {
+            st.y = height + 4;
+            st.x = Math.random() * width;
+          }
+          const twinkle = 0.45 + 0.55 * Math.sin(t * (1.2 + st.speed * 40) + st.phase);
+          ctx.fillStyle = `rgba(226, 232, 240, ${(st.alpha * twinkle).toFixed(3)})`;
+          ctx.beginPath();
+          ctx.arc(st.x, st.y, st.r, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        requestAnimationFrame(animate);
+      }
+
+      resize();
+      window.addEventListener('resize', resize);
+      requestAnimationFrame(animate);
+    }
+
+    // ==========================================================
+    // PENDAFTARAN SEMUA PENGENDALI ACARA
+    // ==========================================================
+    function bindEvents() {
+      // Navigasi Atas
+      document.getElementById('nav-misi-btn').addEventListener('click', () => {
+        if (getActiveStudent()) {
+          renderMissionsScreen();
+          showView('view-missions');
+        } else {
+          showView('view-welcome');
+          showToast('Sila masukkan nama peserta dahulu untuk membuka MISI SIFIR.', 'info');
+        }
+      });
+
+      document.getElementById('nav-dashboard-btn').addEventListener('click', () => {
+        renderDashboard();
+        showView('view-dashboard');
+      });
+
+      document.getElementById('nav-guide-btn').addEventListener('click', openGuideModal);
+      document.getElementById('close-guide-btn').addEventListener('click', closeGuideModal);
+      document.getElementById('guide-modal').addEventListener('click', (e) => {
+        if (e.target.id === 'guide-modal') closeGuideModal();
+      });
+
+      // Modal Rujukan Sifir
+      document.getElementById('open-ref-btn').addEventListener('click', () => {
+        const student = getActiveStudent();
+        const nextSifir = getNextIncompleteSifir(student, 0) || 1;
+        openSifirRefModal(nextSifir);
+      });
+      document.getElementById('close-ref-btn').addEventListener('click', closeSifirRefModal);
+      document.getElementById('sifir-ref-modal').addEventListener('click', (e) => {
+        if (e.target.id === 'sifir-ref-modal') closeSifirRefModal();
+      });
+      document.getElementById('ref-start-this-btn').addEventListener('click', () => {
+        closeSifirRefModal();
+        startMission(refActiveSifir);
+      });
+
+      // Modal Pengesahan
+      document.getElementById('confirm-cancel-btn').addEventListener('click', closeConfirmModal);
+      document.getElementById('confirm-ok-btn').addEventListener('click', () => {
+        const cb = confirmCallback;
+        closeConfirmModal();
+        if (typeof cb === 'function') cb();
+      });
+      document.getElementById('confirm-modal').addEventListener('click', (e) => {
+        if (e.target.id === 'confirm-modal') closeConfirmModal();
+      });
+
+      // Tukar / Tetap semula Logo
+      const photoInput = document.getElementById('teacher-photo-input');
+      document.getElementById('teacher-badge-btn').addEventListener('click', () => photoInput.click());
+      document.getElementById('guide-change-logo-btn').addEventListener('click', () => photoInput.click());
+      document.getElementById('guide-reset-logo-btn').addEventListener('click', resetLogoToDefault);
+      photoInput.addEventListener('change', (e) => {
+        const file = e.target.files && e.target.files[0];
+        handleCustomLogoUpload(file);
+        photoInput.value = '';
+      });
+
+      // Paparan 1: Daftar Nama
+      document.getElementById('start-mission-btn').addEventListener('click', handleStartFromWelcome);
+      document.getElementById('student-name-input').addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') handleStartFromWelcome();
+      });
+      document.getElementById('welcome-back-btn').addEventListener('click', () => {
+        if (getActiveStudent()) {
+          renderMissionsScreen();
+          showView('view-missions');
+        } else {
+          renderDashboard();
+          showView('view-dashboard');
+        }
+      });
+
+      // Paparan 2: Senarai 12 Misi Sifir
+      document.getElementById('change-student-btn').addEventListener('click', () => {
+        const student = getActiveStudent();
+        document.getElementById('student-name-input').value = student ? student.displayName : '';
+        showView('view-welcome');
+        document.getElementById('student-name-input').focus();
+      });
+
+      document.getElementById('generate-cert-btn').addEventListener('click', () => {
+        const student = getActiveStudent();
+        const progress = getStudentProgress(student);
+        if (progress.allDone) {
+          renderCertificate();
+        } else {
+          showToast(`Selesaikan ${12 - progress.completedCount} lagi misi sifir untuk membuka butang Jana Sijil.`, 'warn');
+        }
+      });
+
+      document.getElementById('continue-mission-btn').addEventListener('click', (e) => {
+        const btn = e.currentTarget;
+        if (btn.dataset.action === 'cert') {
+          renderCertificate();
+        } else {
+          startMission(Number(btn.dataset.targetSifir) || 1);
+        }
+      });
+
+      document.querySelectorAll('.mission-filter-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          missionFilter = btn.dataset.filter || 'all';
+          renderMissionsScreen();
+        });
+      });
+
+      document.getElementById('order-toggle-btn').addEventListener('click', () => {
+        appState.questionOrder = appState.questionOrder === 'sequential' ? 'random' : 'sequential';
+        saveState();
+        renderMissionsScreen();
+        showToast(
+          appState.questionOrder === 'sequential'
+            ? 'Urutan soalan ditetapkan kepada Tersusun (1 hingga 12).'
+            : 'Urutan soalan ditetapkan kepada Rawak.',
+          'info'
+        );
+      });
+
+      // Paparan 3: Gelanggang Permainan
+      document.querySelectorAll('#gates-container .answer-gate').forEach((btn) => {
+        btn.addEventListener('click', () => handleGateChoice(Number(btn.dataset.gate)));
+      });
+      document.getElementById('game-hint-btn').addEventListener('click', () => {
+        const box = document.getElementById('game-hint-box');
+        if (box) box.classList.toggle('hidden');
+      });
+      document.getElementById('next-question-btn').addEventListener('click', handleNextQuestion);
+      document.getElementById('quit-game-btn').addEventListener('click', () => {
+        const hasProgress = currentGame && (currentGame.index > 0 || currentGame.questions[0].resolved || !currentGame.questions[0].firstAttempt);
+        if (hasProgress) {
+          openConfirmModal(
+            'Keluar dari Misi?',
+            `Kemajuan semasa bagi Misi Sifir ${currentGame.sifir} belum selesai. Adakah anda pasti mahu keluar?`,
+            () => {
+              renderMissionsScreen();
+              showView('view-missions');
+            },
+            'Ya, Keluar',
+            'primary'
+          );
+        } else {
+          renderMissionsScreen();
+          showView('view-missions');
+        }
+      });
+
+      // Paparan 3B: Keputusan Tamat Misi (Tiada butang Ulang Sifir / Ulang Misi)
+      document.getElementById('complete-gen-cert-btn').addEventListener('click', renderCertificate);
+      document.getElementById('complete-next-btn').addEventListener('click', (e) => {
+        const nextSifir = Number(e.currentTarget.dataset.nextSifir);
+        if (nextSifir >= 1 && nextSifir <= 12) startMission(nextSifir);
+      });
+      document.getElementById('complete-back-missions-btn').addEventListener('click', () => {
+        renderMissionsScreen();
+        showView('view-missions');
+      });
+
+      // Paparan 4: Sijil Pencapaian
+      document.getElementById('print-cert-btn').addEventListener('click', () => window.print());
+      document.getElementById('download-png-btn').addEventListener('click', downloadCertificatePNG);
+      document.getElementById('copy-summary-btn').addEventListener('click', () => {
+        const student = getActiveStudent();
+        if (!student) return;
+        const p = getStudentProgress(student);
+        const text = [
+          `🏆 Sijil Pencapaian ${APP_TITLE}`,
+          `Nama: ${student.displayName.toUpperCase()}`,
+          'Pencapaian: 12 / 12 Misi Selesai (Sifir 1 hingga 12 · 144 soalan)',
+          `Bintang: ${p.totalStars} / 144 | Ketepatan: ${p.avgAccuracy}%`,
+          `Tarikh: ${formatMalayDate(new Date())}`,
+          `No. Sijil: ${ensureCertSerial(student)}`,
+          `Disahkan oleh: ${TEACHER_NAME}`
+        ].join('\n');
+        if (copyTextFallback(text)) {
+          showToast('Ringkasan sijil berjaya disalin!', 'success');
+        } else {
+          showToast('Tidak dapat menyalin secara automatik.', 'warn');
+        }
+      });
+      document.getElementById('cert-back-btn').addEventListener('click', () => {
+        renderMissionsScreen();
+        showView('view-missions');
+      });
+
+      // Paparan 5: Dashboard Penggunaan
+      document.getElementById('dash-refresh-btn').addEventListener('click', () => {
+        appState = loadState();
+        renderDashboard();
+        showToast('Data dashboard telah dimuat semula.', 'success');
+      });
+      document.getElementById('dash-export-btn').addEventListener('click', exportDashboardCSV);
+      document.getElementById('dash-search-input').addEventListener('input', renderDashboard);
+      document.getElementById('dash-reset-btn').addEventListener('click', () => {
+        openConfirmModal(
+          'Padam Semua Rekod?',
+          'Semua rekod peserta, bintang, dan statistik dashboard pada pelayar ini akan dipadamkan secara kekal.',
+          () => {
+            const preservedLogo = appState.customTeacherPhoto;
+            appState = createEmptyState();
+            appState.customTeacherPhoto = preservedLogo;
+            saveState();
+            renderDashboard();
+            renderWelcomeScreen();
+            showToast('Semua rekod telah dipadamkan.', 'info');
+          },
+          'Ya, Padam',
+          'danger'
+        );
+      });
+
+      // Kawalan Papan Kekunci (1, 2, 3, H, Enter/Space & Escape)
+      window.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+          closeConfirmModal();
+          closeGuideModal();
+          closeSifirRefModal();
+          return;
+        }
+        if (activeView !== 'view-game' || !currentGame) return;
+        const tag = (e.target && e.target.tagName) ? e.target.tagName.toLowerCase() : '';
+        if (tag === 'input' || tag === 'textarea') return;
+
+        if (e.key === '1') handleGateChoice(0);
+        else if (e.key === '2') handleGateChoice(1);
+        else if (e.key === '3') handleGateChoice(2);
+        else if (e.key.toLowerCase() === 'h') {
+          const box = document.getElementById('game-hint-box');
+          if (box) box.classList.toggle('hidden');
+        } else if (e.key === 'Enter' || e.key === ' ') {
+          const nextBtn = document.getElementById('next-question-btn');
+          if (nextBtn && !nextBtn.classList.contains('hidden')) {
+            e.preventDefault();
+            handleNextQuestion();
+          }
+        }
+      });
+    }
+
+    // ==========================================================
+    // PERMULAAN APLIKASI
+    // ==========================================================
+    window.onload = function () {
+      // Selesaikan ralat imej logo yang berlaku sebelum skrip utama dimuat
+      if (Array.isArray(window.__pendingLogoErrors) && window.__pendingLogoErrors.length > 0) {
+        window.__pendingLogoErrors.forEach((img) => applyLogoFallback(img));
+        window.__pendingLogoErrors = [];
+      }
+
+      // Rekod kunjungan baharu
+      appState.analytics.visits = (appState.analytics.visits || 0) + 1;
+      saveState();
+
+      syncTeacherPhotoEverywhere();
+      bindEvents();
+      startStarfield();
+
+      const activeStudent = getActiveStudent();
+      if (activeStudent) {
+        document.getElementById('student-name-input').value = activeStudent.displayName;
+      }
+      renderWelcomeScreen();
+      showView('view-welcome');
+    };
+  </script>
+</body>
+</html>
